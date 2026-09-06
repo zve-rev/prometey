@@ -108,26 +108,6 @@ const CardWrapper = styled.div`
   }
 `;
 
-const PlaceholderBlock = styled.div`
-  margin-top: 4rem;
-`;
-
-const Line = styled.div`
-  height: 1px;
-  margin: 1.5rem auto;
-  max-width: 400px;
-  background-color: ${props => props.isDark ? '#444' : '#d0cac2'};
-  transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-
-  &:nth-child(2) {
-    max-width: 300px;
-  }
-
-  &:nth-child(3) {
-    max-width: 200px;
-  }
-`;
-
 const Description = styled.p`
   font-size: 1rem;
   line-height: 1.6;
@@ -143,11 +123,6 @@ function HowItWorks({ isDark }) {
     <HowItWorksWrapper>
       <Title>Как это работает</Title>
       <Subtitle>Пошаговое руководство</Subtitle>
-      
-      <Description>
-        Immutable Ink позволяет навсегда сохранить ваши слова в блокчейне Ethereum.
-        Каждое послание становится неизменяемой частью истории.
-      </Description>
 
       {/* Карточка Ethereum */}
       <CardContainer>
@@ -176,12 +151,6 @@ function HowItWorks({ isDark }) {
           </div>
         </CardWrapper>
       </CardContainer>
-
-      <PlaceholderBlock>
-        <Line isDark={isDark} />
-        <Line isDark={isDark} />
-        <Line isDark={isDark} />
-      </PlaceholderBlock>
     </HowItWorksWrapper>
   )
 }
