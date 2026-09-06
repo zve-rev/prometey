@@ -2,6 +2,7 @@ import { useState } from 'react'
 import styled, { createGlobalStyle } from 'styled-components'
 import { HashRouter, Routes, Route, Link } from 'react-router-dom'
 import HowItWorks from './components/HowItWorks'
+import ThanksTo from './components/ThanksTo'
 
 const GlobalStyle = createGlobalStyle`
   * {
@@ -1085,6 +1086,7 @@ function App() {
             
             <NavLinks>
               <StyledLink to="/how-it-works">Как это работает</StyledLink>
+              <StyledLink to="/thanks-to">Благодарности</StyledLink>
             </NavLinks>
             
             <ThemeToggleWrapper>
@@ -1208,6 +1210,7 @@ function App() {
             } />
             
             <Route path="/how-it-works" element={<HowItWorks isDark={isDark} />} />
+            <Route path="/thanks-to" element={<ThanksTo isDark={isDark} />} />
           </Routes>
         </AppWrapper>
       </HashRouter>
