@@ -19,8 +19,10 @@ const AppWrapper = styled.div`
   min-height: 100vh;
   transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), 
               color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  background-color: ${props => props.isDark ? '#1a1a1a' : '#faf8f5'};
+  background-color: ${props => props.isDark ? '#0a0a0a' : '#faf8f5'};
   color: ${props => props.isDark ? '#e0e0e0' : '#2c2c2c'};
+  position: relative;
+  overflow: hidden;
 `;
 
 const Header = styled.header`
@@ -31,6 +33,9 @@ const Header = styled.header`
   border-bottom: 1px solid;
   border-bottom-color: ${props => props.isDark ? '#333' : '#e0dcd5'};
   transition: border-bottom-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  z-index: 100;
+  backdrop-filter: blur(5px);
 `;
 
 const LogoText = styled.span`
@@ -44,6 +49,8 @@ const MainContent = styled.main`
   margin: 0 auto;
   padding: 4rem 2rem;
   text-align: center;
+  position: relative;
+  z-index: 100;
 `;
 
 const Title = styled.h1`
@@ -80,6 +87,175 @@ const Line = styled.div`
 
   &:nth-child(3) {
     max-width: 200px;
+  }
+`;
+
+// Компонент Pattern (ночное небо) - теперь ярче и заметнее
+const PatternWrapper = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: ${props => props.isDark ? 1 : 0};
+  transition: opacity 1.5s ease-in-out;
+  pointer-events: none;
+
+  .uiverse-midnight-sky {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    background-color: #050505;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .uiverse-midnight-sky .sky-canvas {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+    background: #050505;
+  }
+
+  .uiverse-midnight-sky .stars {
+    position: absolute;
+    inset: 0;
+    background-repeat: repeat;
+    pointer-events: none;
+  }
+
+  .uiverse-midnight-sky .stars-1 {
+    background-image: 
+      radial-gradient(2px 2px at 10% 10%, #fff, transparent),
+      radial-gradient(2px 2px at 20% 15%, #fff, transparent),
+      radial-gradient(1px 1px at 30% 20%, #fff, transparent),
+      radial-gradient(2px 2px at 40% 25%, #fff, transparent),
+      radial-gradient(1px 1px at 50% 50%, #fff, transparent),
+      radial-gradient(2px 2px at 60% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 70% 40%, #fff, transparent),
+      radial-gradient(2px 2px at 80% 35%, #fff, transparent),
+      radial-gradient(1px 1px at 90% 10%, #fff, transparent),
+      radial-gradient(2px 2px at 15% 70%, #fff, transparent),
+      radial-gradient(1px 1px at 25% 80%, #fff, transparent),
+      radial-gradient(2px 2px at 35% 65%, #fff, transparent),
+      radial-gradient(1px 1px at 45% 75%, #fff, transparent),
+      radial-gradient(2px 2px at 55% 85%, #fff, transparent),
+      radial-gradient(1px 1px at 65% 90%, #fff, transparent),
+      radial-gradient(2px 2px at 75% 70%, #fff, transparent),
+      radial-gradient(1px 1px at 85% 55%, #fff, transparent),
+      radial-gradient(2px 2px at 95% 45%, #fff, transparent);
+    background-size: 150px 150px;
+    animation: twinkle 3s ease-in-out infinite;
+    opacity: 0.9;
+  }
+
+  .uiverse-midnight-sky .stars-2 {
+    background-image: 
+      radial-gradient(3px 3px at 20% 40%, #fff, transparent),
+      radial-gradient(2px 2px at 40% 60%, #fff, transparent),
+      radial-gradient(3px 3px at 60% 85%, #fff, transparent),
+      radial-gradient(2px 2px at 85% 65%, #fff, transparent),
+      radial-gradient(3px 3px at 10% 90%, #fff, transparent),
+      radial-gradient(2px 2px at 70% 15%, #fff, transparent),
+      radial-gradient(3px 3px at 90% 40%, #fff, transparent);
+    background-size: 250px 250px;
+    animation: twinkle 5s ease-in-out infinite 1s;
+    opacity: 0.8;
+  }
+
+  .uiverse-midnight-sky .stars-3 {
+    background-image: 
+      radial-gradient(4px 4px at 40% 70%, #fff, transparent),
+      radial-gradient(3px 3px at 10% 80%, #fff, transparent),
+      radial-gradient(4px 4px at 80% 40%, #fff, transparent),
+      radial-gradient(3px 3px at 50% 20%, #fff, transparent),
+      radial-gradient(4px 4px at 30% 50%, #fff, transparent);
+    background-size: 350px 350px;
+    animation: twinkle 7s ease-in-out infinite 2s;
+    opacity: 0.7;
+  }
+
+  .uiverse-midnight-sky .meteor {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 15px 3px rgba(255, 255, 255, 0.7);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .uiverse-midnight-sky .meteor::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100px;
+    height: 2px;
+    background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0.5), transparent);
+  }
+
+  .uiverse-midnight-sky .m1 {
+    top: 10%;
+    left: 110%;
+    animation: shoot 8s linear infinite;
+  }
+  .uiverse-midnight-sky .m2 {
+    top: 30%;
+    left: 110%;
+    animation: shoot 12s linear infinite 4s;
+  }
+  .uiverse-midnight-sky .m3 {
+    top: 50%;
+    left: 110%;
+    animation: shoot 10s linear infinite 2s;
+  }
+
+  .uiverse-midnight-sky .moon {
+    position: absolute;
+    top: 15%;
+    right: 15%;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 20px 20px 0 0 #fdfbd3;
+    filter: drop-shadow(0 0 25px rgba(253, 251, 211, 0.8));
+    z-index: 10;
+  }
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes shoot {
+    0% {
+      transform: translateX(0) translateY(0) rotate(-35deg);
+      opacity: 0;
+    }
+    5% {
+      opacity: 1;
+    }
+    15% {
+      transform: translateX(-1500px) translateY(1000px) rotate(-35deg);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(-1500px) translateY(1000px) rotate(-35deg);
+      opacity: 0;
+    }
   }
 `;
 
@@ -398,6 +574,21 @@ function App() {
     <>
       <GlobalStyle />
       <AppWrapper isDark={isDark}>
+        {/* Ночное небо - теперь яркое и заметное */}
+        <PatternWrapper isDark={isDark}>
+          <div className="uiverse-midnight-sky">
+            <div className="sky-canvas">
+              <div className="stars stars-1" />
+              <div className="stars stars-2" />
+              <div className="stars stars-3" />
+              <div className="meteor m1" />
+              <div className="meteor m2" />
+              <div className="meteor m3" />
+              <div className="moon" />
+            </div>
+          </div>
+        </PatternWrapper>
+
         <Header isDark={isDark}>
           <LogoText>Immutable Ink</LogoText>
           
