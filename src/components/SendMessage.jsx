@@ -1,5 +1,6 @@
 import styled from 'styled-components'
 import { useState } from 'react'
+import { uploadToIPFS } from '../utils/ipfs'
 
 const SendMessageWrapper = styled.main`
   max-width: 800px;
@@ -95,6 +96,20 @@ const Line = styled.div`
   }
 `;
 
+const ResultBlock = styled.div`
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border: 1px solid ${props => props.isDark ? '#333' : '#e0dcd5'};
+  border-radius: 12px;
+  text-align: left;
+  background: ${props => props.isDark ? '#1a1a1a' : '#f8f5f0'};
+`;
+
+const ErrorBlock = styled.p`
+  color: #ff6b6b;
+  margin-top: 1rem;
+`;
+
 const HoloInputWrapper = styled.div`
   .input-container {
     position: relative;
@@ -113,7 +128,7 @@ const HoloInputWrapper = styled.div`
 
   .holo-input {
     width: 100%;
-    height: 320px; /* Изменено с 150px на 300px */
+    height: 300px;
     background: rgba(0, 12, 36, 0.7);
     border: none;
     outline: none;
@@ -131,7 +146,7 @@ const HoloInputWrapper = styled.div`
     transition: all 0.3s ease;
     text-shadow: 0 0 5px rgba(0, 160, 255, 0.7);
     z-index: 1;
-    resize: vertical; /* Пользователь может растягивать */
+    resize: vertical;
     line-height: 1.6;
   }
 
@@ -582,18 +597,37 @@ const HoloInputWrapper = styled.div`
 
 function SendMessage({ isDark }) {
   const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [result, setResult] = useState(null)
+  const [error, setError] = useState(null)
   const maxLength = 500
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    // Здесь будет логика отправки в блокчейн
-    alert('Послание готово к отправке в блокчейн!')
+    setLoading(true)
+    setError(null)
+    
+    try {
+      const ipfsResult = await uploadToIPFS(message)
+      setResult(ipfsResult)
+      console.log('Загружено в IPFS:', ipfsResult)
+    } catch (err) {
+      setError('Ошибка при загрузке в IPFS. Убедитесь, что IPFS демон запущен.')
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
     <SendMessageWrapper>
       <Title>Отправить послание</Title>
       <Subtitle>Запишите ваши слова в вечность</Subtitle>
+
+      <InfoText>
+        Ваше послание будет навсегда записано в IPFS.
+        После отправки его невозможно будет изменить или удалить.
+      </InfoText>
 
       <MessageForm onSubmit={handleSubmit}>
         <HoloInputWrapper>
@@ -612,26 +646,9 @@ function SendMessage({ isDark }) {
               <div className="input-active-indicator" />
               <div className="input-label"></div>
               <div className="input-data-visualization">
-                <div className="data-segment" style={{'--index': 1}} />
-                <div className="data-segment" style={{'--index': 2}} />
-                <div className="data-segment" style={{'--index': 3}} />
-                <div className="data-segment" style={{'--index': 4}} />
-                <div className="data-segment" style={{'--index': 5}} />
-                <div className="data-segment" style={{'--index': 6}} />
-                <div className="data-segment" style={{'--index': 7}} />
-                <div className="data-segment" style={{'--index': 8}} />
-                <div className="data-segment" style={{'--index': 9}} />
-                <div className="data-segment" style={{'--index': 10}} />
-                <div className="data-segment" style={{'--index': 11}} />
-                <div className="data-segment" style={{'--index': 12}} />
-                <div className="data-segment" style={{'--index': 13}} />
-                <div className="data-segment" style={{'--index': 14}} />
-                <div className="data-segment" style={{'--index': 15}} />
-                <div className="data-segment" style={{'--index': 16}} />
-                <div className="data-segment" style={{'--index': 17}} />
-                <div className="data-segment" style={{'--index': 18}} />
-                <div className="data-segment" style={{'--index': 19}} />
-                <div className="data-segment" style={{'--index': 20}} />
+                {[...Array(20)].map((_, i) => (
+                  <div key={i} className="data-segment" style={{'--index': i + 1}} />
+                ))}
               </div>
               <div className="input-particles">
                 <div className="input-particle" style={{'--index': 1, top: '20%', left: '10%'}} />
@@ -671,11 +688,30 @@ function SendMessage({ isDark }) {
         <SubmitButton 
           type="submit" 
           isDark={isDark}
-          disabled={!message.trim()}
+          disabled={!message.trim() || loading}
         >
-          Отправить в блокчейн
+          {loading ? 'Загрузка...' : 'Отправить в IPFS'}
         </SubmitButton>
       </MessageForm>
+
+      {error && <ErrorBlock>{error}</ErrorBlock>}
+
+      {result && (
+        <ResultBlock isDark={isDark}>
+          <h3>✅ Послание загружено в IPFS!</h3>
+          <p><strong>CID:</strong> {result.cid}</p>
+          <p><strong>Локальный просмотр:</strong></p>
+          <a href={result.url} target="_blank" rel="noopener noreferrer" style={{ color: '#4a9eff' }}>
+            {result.url}
+          </a>
+        </ResultBlock>
+      )}
+
+      <PlaceholderBlock>
+        <Line isDark={isDark} />
+        <Line isDark={isDark} />
+        <Line isDark={isDark} />
+      </PlaceholderBlock>
     </SendMessageWrapper>
   )
 }
