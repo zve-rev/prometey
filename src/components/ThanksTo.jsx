@@ -26,6 +26,14 @@ const Subtitle = styled.p`
   transition: color 1.5s cubic-bezier(0.4, 0, 0.2, 1);
 `;
 
+const SectionTitle = styled.h2`
+  font-size: 1.8rem;
+  font-weight: normal;
+  letter-spacing: 0.02em;
+  margin: 3rem 0 1.5rem;
+  transition: color 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+`;
+
 const ThanksList = styled.div`
   display: flex;
   flex-direction: column;
@@ -56,6 +64,43 @@ const ThanksDescription = styled.p`
   font-size: 0.9rem;
   opacity: 0.7;
   line-height: 1.5;
+`;
+
+const ResourcesList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 2rem 0;
+  text-align: left;
+`;
+
+const ResourceLink = styled.a`
+  display: block;
+  padding: 1rem 1.5rem;
+  border: 1px solid ${props => props.isDark ? '#333' : '#e0dcd5'};
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  font-size: 0.9rem;
+  transition: border-color 0.3s ease, transform 0.3s ease, background-color 0.3s ease;
+
+  &:hover {
+    transform: translateX(5px);
+    border-color: ${props => props.isDark ? '#555' : '#c0b8ae'};
+    background-color: ${props => props.isDark ? '#1a1a1a' : '#f0ede8'};
+  }
+`;
+
+const ResourceName = styled.span`
+  display: block;
+  font-weight: bold;
+  margin-bottom: 0.25rem;
+`;
+
+const ResourceUrl = styled.span`
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.6;
 `;
 
 const PlaceholderBlock = styled.div`
@@ -113,6 +158,50 @@ function ThanksTo({ isDark }) {
           </ThanksDescription>
         </ThanksItem>
       </ThanksList>
+
+      <SectionTitle>Ресурсы</SectionTitle>
+      
+      <ResourcesList>
+        <ResourceLink 
+          href="https://uiverse.io/kiranmayee-abbireddy/average-insect-70" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          isDark={isDark}
+        >
+          <ResourceName>Average Insect</ResourceName>
+          <ResourceUrl>uiverse.io/kiranmayee-abbireddy/average-insect-70</ResourceUrl>
+        </ResourceLink>
+
+        <ResourceLink 
+          href="https://uiverse.io/AatreyuShau/brown-baboon-8" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          isDark={isDark}
+        >
+          <ResourceName>Brown Baboon</ResourceName>
+          <ResourceUrl>uiverse.io/AatreyuShau/brown-baboon-8</ResourceUrl>
+        </ResourceLink>
+
+        <ResourceLink 
+          href="https://uiverse.io/RiccardoRapelli/jolly-chicken-91" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          isDark={isDark}
+        >
+          <ResourceName>Jolly Chicken</ResourceName>
+          <ResourceUrl>uiverse.io/RiccardoRapelli/jolly-chicken-91</ResourceUrl>
+        </ResourceLink>
+
+        <ResourceLink 
+          href="https://uiverse.io/JkHuger/new-deer-97" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          isDark={isDark}
+        >
+          <ResourceName>New Deer</ResourceName>
+          <ResourceUrl>uiverse.io/JkHuger/new-deer-97</ResourceUrl>
+        </ResourceLink>
+      </ResourcesList>
 
       <PlaceholderBlock>
         <Line isDark={isDark} />

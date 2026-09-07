@@ -1085,6 +1085,7 @@ function App() {
             </LogoText>
             
             <NavLinks>
+              <StyledLink to="/">Отправить послание</StyledLink>
               <StyledLink to="/how-it-works">Как это работает</StyledLink>
               <StyledLink to="/thanks-to">Благодарности</StyledLink>
             </NavLinks>

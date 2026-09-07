@@ -1,12 +1,18 @@
 import styled from 'styled-components'
 
 const HowItWorksWrapper = styled.main`
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 4rem 2rem;
-  text-align: center;
   position: relative;
   z-index: 100;
+  text-align: center;
+`;
+
+const FirstScreen = styled.section`
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
 `;
 
 const Title = styled.h1`
@@ -26,88 +32,6 @@ const Subtitle = styled.p`
   transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 `;
 
-const CardContainer = styled.div`
-  margin: 3rem 0;
-  display: flex;
-  justify-content: center;
-  position: relative;
-  z-index: 100;
-`;
-
-const CardWrapper = styled.div`
-  .card {
-    width: 195px;
-    height: 285px;
-    background: #313131;
-    border-radius: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    transition: 0.2s ease-in-out;
-    position: relative;
-    cursor: pointer;
-  }
-
-  .img {
-    height: 60%;
-    position: absolute;
-    transition: 0.2s ease-in-out;
-    z-index: 1;
-  }
-
-  .textBox {
-    opacity: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    justify-content: end;
-    width: 100%;
-    height: 100%;
-    gap: 0em;
-    padding: 1em;
-    z-index: 5;
-    transition: 0.2s ease-in-out;
-  }
-
-  .textBox > .head {
-    font-size: 1em;
-    font-weight: bold;
-  }
-
-  .textBox > .price {
-    font-size: 1em;
-    font-weight: bold;
-  }
-
-  .textBox > .discription {
-    font-size: 0.8em;
-    color: lightgrey;
-    font-weight: light;
-  }
-
-  .card:hover > .textBox {
-    opacity: 1;
-    gap: 0.5em;
-  }
-
-  .card:hover > .img {
-    filter: blur(3px);
-    animation: anim 3s infinite ease-in-out;
-  }
-
-  @keyframes anim {
-    50% {
-      transform: translateY(-10%) rotate(5deg);
-    }
-  }
-
-  .card:hover {
-    transform: scale(1.04);
-  }
-`;
-
 const Description = styled.p`
   font-size: 1rem;
   line-height: 1.6;
@@ -118,39 +42,309 @@ const Description = styled.p`
   margin-right: auto;
 `;
 
+const ScrollButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.5rem;
+  background-color: transparent;
+  border: 1px solid ${props => props.isDark ? '#333' : '#e0dcd5'};
+  border-radius: 25px;
+  cursor: pointer;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  color: inherit;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: ${props => props.isDark ? '#555' : '#c0b8ae'};
+    transform: translateY(2px);
+  }
+`;
+
+const ArrowIcon = styled.span`
+  display: inline-block;
+  animation: bounce 2s infinite;
+
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+      transform: translateY(0);
+    }
+    40% {
+      transform: translateY(5px);
+    }
+    60% {
+      transform: translateY(3px);
+    }
+  }
+`;
+
+const SecondScreen = styled.section`
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  overflow: visible;
+`;
+
+const SectionTitle = styled.h2`
+  font-size: 2.5rem;
+  font-weight: normal;
+  letter-spacing: 0.02em;
+  margin-bottom: 2rem;
+  transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+`;
+
+const PatternWrapper = styled.div`
+  width: 100%;
+  max-width: 500px;
+  display: block;
+  visibility: visible;
+  opacity: 1;
+
+  .press * {
+    border: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  .press {
+    background: #86a6f9;
+    position: relative;
+    width: 100%;
+    height: 400px;
+    margin: 0 auto;
+    overflow: hidden;
+    font-size: 12px;
+    color: #17181c;
+    font-family: serif;
+    line-height: 1.5;
+    border-radius: 20px;
+    display: block;
+    visibility: visible;
+  }
+  
+  .press-container {
+    display: block;
+  }
+  
+  .press .sheet {
+    overflow: hidden;
+  }
+  
+  .press .sheet,
+  .press .sheet:before,
+  .press .roll {
+    position: absolute;
+  }
+  
+  .press .sheet,
+  .press .roll {
+    top: 50%;
+    left: 50%;
+  }
+  
+  .press .sheet {
+    width: 4em;
+    height: 6em;
+    transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg);
+  }
+  
+  .press .sheet:before {
+    animation: print 0.5s ease-in-out infinite;
+    background:
+      linear-gradient(#0000 5.2em, currentColor 5.2em 5.3em, #0000 5.3em 5.5em)
+        0.4em 0 / 3.2em 6em,
+      linear-gradient(#0000 5.5em, currentColor 5.5em 5.7em, #0000 5.7em) 0.6em 0 /
+        2.8em 6em,
+      linear-gradient(
+          90deg,
+          #e3e4e8 0.4em,
+          #0000 0.4em 1.9em,
+          #e3e4e8 1.9em 2.1em,
+          #0000 2.1em 3.6em,
+          #e3e4e8 3.6em
+        )
+        0 0 / 4em 6em,
+      repeating-linear-gradient(
+          #e3e4e8 0 0.4em,
+          #0000 0.4em 5em,
+          #e3e4e8 5em 6em,
+          #0000 6em
+        )
+        0 0 / 4em 6em,
+      linear-gradient(#0000 3.4em, currentColor 3.4em) 100% 0 / 50% 6em,
+      repeating-linear-gradient(currentColor 0 0.2em, #e3e4e8 0.2em 0.4em) 0 0 /
+        4em 6em;
+    background-repeat: repeat-y;
+    color: #17181c;
+    content: "";
+    display: block;
+    top: -6em;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 6em);
+  }
+  
+  .press .sheet:nth-child(1):before,
+  .press .sheet:nth-child(5):before {
+    color: #c7cad1;
+  }
+  
+  .press .sheet:nth-child(n + 7):nth-child(-n + 9) {
+    height: 0.4em;
+  }
+  
+  .press .sheet:nth-child(1) {
+    height: 42em;
+    transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg)
+      translate(-17.4em, 9.4em) rotateX(-90deg);
+  }
+  
+  .press .sheet:nth-child(3) {
+    transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg)
+      translate(-2.5em, -2.5em);
+  }
+  
+  .press .sheet:nth-child(5) {
+    transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg)
+      translate(-0.5em, -0.7em) rotateX(-75deg);
+  }
+  
+  .press .sheet:nth-child(7) {
+    transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg)
+      translate(1.7em, -1.85em) rotateX(-15deg);
+  }
+  
+  .press .sheet:nth-child(7):before {
+    background-position-y: 5.2em;
+  }
+  
+  .press .sheet:nth-child(8) {
+    transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg)
+      translate(1.7em, -1.5em) rotateX(15deg);
+  }
+  
+  .press .sheet:nth-child(8):before {
+    background-position-y: 4.8em;
+  }
+  
+  .press .sheet:nth-child(9) {
+    transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg)
+      translate(1.6em, -1.05em) rotateX(45deg);
+  }
+  
+  .press .sheet:nth-child(9):before {
+    background-position-y: 4.4em;
+  }
+  
+  .press .sheet:nth-child(10):before,
+  .press .sheet:nth-child(11):before {
+    background-position-y: 4em;
+  }
+  
+  .press .sheet:nth-child(10) {
+    transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg)
+      translate(-0.5em, 1.95em) rotateX(75deg);
+  }
+  
+  .press .sheet:nth-child(11) {
+    height: 29em;
+    transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg)
+      translate(-2.5em, 19.25em);
+  }
+  
+  .press .roll {
+    background-color: #2e3138;
+    background-image: radial-gradient(
+      1em 2em at 0.5em 50%,
+      #17181c 49%,
+      #17181c00 50%
+    );
+    border-radius: 0.5em 0.5em 0.5em 0.5em / 1em 1em 1em 1em;
+    width: 8em;
+    height: 2em;
+  }
+  
+  .press .roll:nth-child(2) {
+    transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg)
+      translate(-3em, -4.5em) skewX(-22.5deg);
+  }
+  
+  .press .roll:nth-child(4) {
+    transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg)
+      translate(-2em, -0.5em) skewX(-22.5deg);
+  }
+  
+  .press .roll:nth-child(6) {
+    transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg)
+      translate(1em, -1em) skewX(-22.5deg);
+  }
+  
+  .press .roll:nth-child(12) {
+    transform: translate(-50%, -50%) rotateX(-45deg) rotateZ(-45deg)
+      translate(-2em, 4.45em) skewX(-22.5deg);
+  }
+  
+  @keyframes print {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(6em);
+    }
+  }
+`;
+
 function HowItWorks({ isDark }) {
+  const scrollToSection = () => {
+    const section = document.getElementById('write-section');
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <HowItWorksWrapper>
-      <Title>Как это работает</Title>
-      <Subtitle>Пошаговое руководство</Subtitle>
+      <FirstScreen>
+        <Title>Как это работает</Title>
+        <Subtitle>Пошаговое руководство</Subtitle>
+        
+        <Description>
+          Immutable Ink позволяет навсегда сохранить ваши слова в блокчейне Ethereum.
+          Каждое послание становится неизменяемой частью истории.
+        </Description>
 
-      {/* Карточка Ethereum */}
-      <CardContainer>
-        <CardWrapper>
-          <div className="card">
-            <svg xmlnsXlink="http://www.w3.org/1999/xlink" viewBox="0 0 784.37 1277.39" clipRule="evenodd" fillRule="evenodd" imageRendering="optimizeQuality" textRendering="geometricPrecision" shapeRendering="geometricPrecision" version="1.1" height="100%" width="100%" xmlSpace="preserve" xmlns="http://www.w3.org/2000/svg" className="img">
-              <g id="Layer_x0020_1">
-                <metadata id="CorelCorpID_0Corel-Layer" />
-                <g id="_1421394342400">
-                  <g>
-                    <polygon points="392.07,0 383.5,29.11 383.5,873.74 392.07,882.29 784.13,650.54" fillRule="nonzero" fill="#343434" />
-                    <polygon points="392.07,0 -0,650.54 392.07,882.29 392.07,472.33" fillRule="nonzero" fill="#8C8C8C" />
-                    <polygon points="392.07,956.52 387.24,962.41 387.24,1263.28 392.07,1277.38 784.37,724.89" fillRule="nonzero" fill="#3C3C3B" />
-                    <polygon points="392.07,1277.38 392.07,956.52 -0,724.89" fillRule="nonzero" fill="#8C8C8C" />
-                    <polygon points="392.07,882.29 784.13,650.54 392.07,472.33" fillRule="nonzero" fill="#141414" />
-                    <polygon points="0,650.54 392.07,882.29 392.07,472.33" fillRule="nonzero" fill="#393939" />
-                  </g>
-                </g>
-              </g>
-            </svg>
-            <div className="textBox">
-              <p className="head">Ethereum</p>
-              <p className="discription">Cryptocurrency</p>
-              <p className="price">1.654,34€</p>
-            </div>
+        <ScrollButton isDark={isDark} onClick={scrollToSection}>
+          Листать дальше
+          <ArrowIcon>↓</ArrowIcon>
+        </ScrollButton>
+      </FirstScreen>
+
+      <SecondScreen id="write-section">
+        <SectionTitle>Вы пишете текст</SectionTitle>
+        
+        <PatternWrapper>
+          <div className="press">
+            <div className="sheet" />
+            <div className="roll" />
+            <div className="sheet" />
+            <div className="roll" />
+            <div className="sheet" />
+            <div className="roll" />
+            <div className="sheet" />
+            <div className="sheet" />
+            <div className="sheet" />
+            <div className="sheet" />
+            <div className="sheet" />
+            <div className="roll" />
           </div>
-        </CardWrapper>
-      </CardContainer>
+        </PatternWrapper>
+      </SecondScreen>
     </HowItWorksWrapper>
   )
 }
