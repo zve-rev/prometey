@@ -168,7 +168,7 @@ function ThanksTo({ isDark }) {
           rel="noopener noreferrer"
           isDark={isDark}
         >
-          <ResourceName>Average Insect</ResourceName>
+          <ResourceName>Background</ResourceName>
           <ResourceUrl>uiverse.io/kiranmayee-abbireddy/average-insect-70</ResourceUrl>
         </ResourceLink>
 
@@ -178,7 +178,7 @@ function ThanksTo({ isDark }) {
           rel="noopener noreferrer"
           isDark={isDark}
         >
-          <ResourceName>Brown Baboon</ResourceName>
+          <ResourceName>Button</ResourceName>
           <ResourceUrl>uiverse.io/AatreyuShau/brown-baboon-8</ResourceUrl>
         </ResourceLink>
 
@@ -200,6 +200,26 @@ function ThanksTo({ isDark }) {
         >
           <ResourceName>New Deer</ResourceName>
           <ResourceUrl>uiverse.io/JkHuger/new-deer-97</ResourceUrl>
+        </ResourceLink>
+
+        <ResourceLink 
+          href="https://uiverse.io/preet_7613/fat-rattlesnake-0" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          isDark={isDark}
+        >
+          <ResourceName>Fat Rattlesnake</ResourceName>
+          <ResourceUrl>uiverse.io/preet_7613/fat-rattlesnake-0</ResourceUrl>
+        </ResourceLink>
+
+        <ResourceLink 
+          href="https://uiverse.io/Nawsome/fresh-panther-41" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          isDark={isDark}
+        >
+          <ResourceName>Fresh Panther</ResourceName>
+          <ResourceUrl>uiverse.io/Nawsome/fresh-panther-41</ResourceUrl>
         </ResourceLink>
       </ResourcesList>
 
