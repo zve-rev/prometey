@@ -1,138 +1,191 @@
 import styled from 'styled-components'
 import { useState } from 'react'
 import { uploadToIPFS } from '../utils/ipfs'
+import { palette, fonts } from '../theme'
 
-const SendMessageWrapper = styled.main`
-  max-width: 800px;
+const Wrapper = styled.main`
+  max-width: 620px;
   margin: 0 auto;
-  padding: 4rem 2rem;
-  text-align: center;
+  padding: 4.5rem 1.5rem 4rem;
   position: relative;
-  z-index: 100;
+  z-index: 10;
 `;
 
 const Title = styled.h1`
-  font-size: 3.5rem;
-  font-weight: normal;
-  letter-spacing: 0.02em;
-  margin-bottom: 1rem;
-  transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: clamp(1.9rem, 4vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+  margin-bottom: 0.6rem;
 `;
 
 const Subtitle = styled.p`
-  font-size: 1.1rem;
-  font-style: italic;
-  letter-spacing: 0.03em;
-  opacity: 0.7;
-  margin-bottom: 3rem;
-  transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 1rem;
+  text-align: center;
+  color: ${p => (p.isDark ? palette.dark.textMuted : palette.light.textMuted)};
+  margin-bottom: 2rem;
 `;
 
-const MessageForm = styled.form`
+const Card = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  max-width: 600px;
-  margin: 0 auto;
-  text-align: left;
+  background-color: ${p => (p.isDark ? palette.dark.card : palette.light.card)};
+  border: 1px solid ${p => (p.isDark ? palette.dark.cardBorder : palette.light.cardBorder)};
+  border-radius: 16px;
+  box-shadow: 0 1px 2px ${p => (p.isDark ? palette.dark.cardShadow : palette.light.cardShadow)};
 `;
 
-const InfoText = styled.p`
-  font-size: 0.9rem;
-  line-height: 1.6;
-  opacity: 0.7;
-  margin-bottom: 2rem;
-  max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
+const Card2 = styled(Card)`
+  margin-top: 18px;
+`;
+
+const CardTitle = styled.div`
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: ${p => (p.isDark ? palette.dark.textMuted : palette.light.textMuted)};
+  padding: 15px 16px 14px;
+  border-bottom: 1px solid ${p => (p.isDark ? palette.dark.cardRowSeparator : palette.light.cardRowSeparator)};
 `;
 
 const TextArea = styled.textarea`
   width: 100%;
-  min-height: 200px;
-  padding: 1.5rem;
-  border: 1px solid ${props => props.isDark ? '#333' : '#e0dcd5'};
-  border-radius: 12px;
+  min-height: 180px;
+  border: none;
   background: transparent;
   resize: vertical;
-  font-family: 'Georgia', 'Times New Roman', serif;
-  font-size: 1rem;
+  font-family: ${fonts.mono};
+  font-size: 0.92rem;
   line-height: 1.6;
   color: inherit;
-  transition: border-color 0.3s ease;
-  
+  padding: 16px;
+
   &::placeholder {
-    opacity: 0.5;
-    font-style: italic;
+    color: ${p => (p.isDark ? palette.dark.textMuted : palette.light.textMuted)};
   }
 
   &:focus {
     outline: none;
-    border-color: ${props => props.isDark ? '#555' : '#c0b8ae'};
   }
 `;
 
-const CharCount = styled.p`
-  font-size: 0.8rem;
-  opacity: 0.5;
-  text-align: right;
+const CardFooter = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 16px 14px;
+`;
+
+const CharCount = styled.span`
+  font-family: ${fonts.mono};
+  font-size: 0.78rem;
+  color: ${p => (p.isDark ? palette.dark.textMuted : palette.light.textMuted)};
+`;
+
+const Form = styled.form`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 `;
 
 const SubmitButton = styled.button`
-  padding: 1rem 2rem;
-  background-color: transparent;
-  border: 1px solid ${props => props.isDark ? '#333' : '#e0dcd5'};
-  border-radius: 25px;
+  border: none;
+  border-radius: 10px;
+  background-color: ${palette.dark.button};
+  color: #ffffff;
+  font-family: ${fonts.sans};
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 0.95rem 0;
   cursor: pointer;
-  font-family: 'Georgia', 'Times New Roman', serif;
-  font-size: 1rem;
-  letter-spacing: 0.03em;
-  color: inherit;
-  transition: all 0.3s ease;
+  transition: background-color 0.15s ease;
 
-  &:hover {
-    border-color: ${props => props.isDark ? '#555' : '#c0b8ae'};
-    transform: translateY(2px);
+  &:hover:not(:disabled) {
+    background-color: ${palette.dark.buttonHover};
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
   }
 `;
 
-const PlaceholderBlock = styled.div`
-  margin-top: 4rem;
-`;
-
-const Line = styled.div`
-  height: 1px;
-  margin: 1.5rem auto;
-  max-width: 400px;
-  background-color: ${props => props.isDark ? '#444' : '#d0cac2'};
-  transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-
-  &:nth-child(2) {
-    max-width: 300px;
-  }
-
-  &:nth-child(3) {
-    max-width: 200px;
-  }
-`;
-
-const ResultBlock = styled.div`
-  margin-top: 2rem;
-  padding: 1.5rem;
-  border: 1px solid ${props => props.isDark ? '#333' : '#e0dcd5'};
+const ErrorBox = styled.div`
+  margin-top: 1.25rem;
+  padding: 16px;
   border-radius: 12px;
-  text-align: left;
-  background: ${props => props.isDark ? '#1a1a1a' : '#f8f5f0'};
+  border: 1px solid ${palette.dark.danger};
+  background-color: ${p => (p.isDark ? palette.dark.dangerSoft : palette.light.dangerSoft)};
+  color: ${palette.dark.danger};
+  font-size: 0.88rem;
+  line-height: 1.5;
 `;
 
-const ErrorBlock = styled.p`
-  color: #ff6b6b;
-  margin-top: 1rem;
+const ReceiptHeader = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 14px 16px;
+  border-bottom: 1px solid ${p => (p.isDark ? palette.dark.cardRowSeparator : palette.light.cardRowSeparator)};
+`;
+
+const StatusBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: ${p => (p.isDark ? palette.dark.success : palette.light.success)};
+  background-color: ${p => (p.isDark ? palette.dark.successSoft : palette.light.successSoft)};
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+`;
+
+const CardRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 16px;
+  padding: 13px 0;
+
+  & + & {
+    border-top: 1px solid ${p => (p.isDark ? palette.dark.cardRowSeparator : palette.light.cardRowSeparator)};
+  }
+`;
+
+const RowName = styled.span`
+  color: ${p => (p.isDark ? palette.dark.textMuted : palette.light.textMuted)};
+  font-weight: 500;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+`;
+
+const RowValue = styled.a`
+  font-family: ${fonts.mono};
+  font-size: 0.85rem;
+  color: ${p => (p.isDark ? palette.dark.accent : palette.light.accent)};
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 60%;
+
+  &:hover {
+    text-decoration: underline;
+  }
 `;
 
 function SendMessage({ isDark }) {
@@ -146,7 +199,7 @@ function SendMessage({ isDark }) {
     e.preventDefault()
     setLoading(true)
     setError(null)
-    
+
     try {
       const ipfsResult = await uploadToIPFS(message)
       setResult(ipfsResult)
@@ -160,50 +213,50 @@ function SendMessage({ isDark }) {
   }
 
   return (
-    <SendMessageWrapper>
+    <Wrapper>
       <Title>Отправить послание</Title>
-      <Subtitle>Запишите ваши слова в вечность</Subtitle>
+      <Subtitle isDark={isDark}>Запишите ваши слова в вечность</Subtitle>
 
-      <InfoText>
-        Ваше послание будет навсегда записано в IPFS.
-        После отправки его невозможно будет изменить или удалить.
-      </InfoText>
+      <Form onSubmit={handleSubmit}>
+        <Card isDark={isDark}>
+          <CardTitle isDark={isDark}>Послание</CardTitle>
+          <TextArea
+            isDark={isDark}
+            placeholder="Напишите ваше послание здесь..."
+            value={message}
+            onChange={(e) => setMessage(e.target.value.slice(0, maxLength))}
+            maxLength={maxLength}
+          />
+          <CardFooter>
+            <CharCount isDark={isDark}>{message.length} / {maxLength}</CharCount>
+          </CardFooter>
+        </Card>
 
-      <MessageForm onSubmit={handleSubmit}>
-        <TextArea 
-          isDark={isDark}
-          placeholder="Напишите ваше послание здесь..."
-          value={message}
-          onChange={(e) => setMessage(e.target.value.slice(0, maxLength))}
-          maxLength={maxLength}
-        />
-        
-        <CharCount>
-          {message.length} / {maxLength}
-        </CharCount>
-        
-        <SubmitButton 
-          type="submit" 
-          isDark={isDark}
-          disabled={!message.trim() || loading}
-        >
+        <SubmitButton type="submit" disabled={!message.trim() || loading}>
           {loading ? 'Загрузка...' : 'Отправить в IPFS'}
         </SubmitButton>
-      </MessageForm>
+      </Form>
 
-      {error && <ErrorBlock>{error}</ErrorBlock>}
+      {error && <ErrorBox isDark={isDark}>{error}</ErrorBox>}
 
       {result && (
-        <ResultBlock isDark={isDark}>
-          <h3>✅ Послание загружено в IPFS!</h3>
-          <p><strong>CID:</strong> {result.cid}</p>
-          <p><strong>Локальный просмотр:</strong></p>
-          <a href={result.url} target="_blank" rel="noopener noreferrer" style={{ color: '#4a9eff' }}>
-            {result.url}
-          </a>
-        </ResultBlock>
+        <Card2 isDark={isDark}>
+          <ReceiptHeader isDark={isDark}>
+            <StatusBadge isDark={isDark}>Сохранено</StatusBadge>
+          </ReceiptHeader>
+          <CardRow isDark={isDark}>
+            <RowName isDark={isDark}>CID</RowName>
+            <RowValue as="span">{result.cid}</RowValue>
+          </CardRow>
+          <CardRow isDark={isDark}>
+            <RowName isDark={isDark}>Локальный просмотр</RowName>
+            <RowValue href={result.url} target="_blank" rel="noopener noreferrer">
+              {result.url}
+            </RowValue>
+          </CardRow>
+        </Card2>
       )}
-    </SendMessageWrapper>
+    </Wrapper>
   )
 }
 

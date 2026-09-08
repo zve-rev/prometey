@@ -1,234 +1,157 @@
 import styled from 'styled-components'
+import { palette, fonts } from '../theme'
 
-const ThanksToWrapper = styled.main`
-  max-width: 800px;
+const Wrapper = styled.main`
+  max-width: 680px;
   margin: 0 auto;
-  padding: 4rem 2rem;
-  text-align: center;
+  padding: 4.5rem 1.5rem 4rem;
   position: relative;
-  z-index: 100;
+  z-index: 10;
+  text-align: center;
 `;
 
 const Title = styled.h1`
-  font-size: 3.5rem;
-  font-weight: normal;
-  letter-spacing: 0.02em;
-  margin-bottom: 1rem;
-  transition: color 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: clamp(1.9rem, 4vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.6rem;
 `;
 
 const Subtitle = styled.p`
-  font-size: 1.1rem;
-  font-style: italic;
-  letter-spacing: 0.03em;
-  opacity: 0.7;
-  margin-bottom: 3rem;
-  transition: color 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 1rem;
+  color: ${p => (p.isDark ? palette.dark.textMuted : palette.light.textMuted)};
+  margin-bottom: 2.5rem;
 `;
 
-const SectionTitle = styled.h2`
-  font-size: 1.8rem;
-  font-weight: normal;
-  letter-spacing: 0.02em;
-  margin: 3rem 0 1.5rem;
-  transition: color 1.5s cubic-bezier(0.4, 0, 0.2, 1);
-`;
-
-const ThanksList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  margin: 3rem 0;
+const SectionLabel = styled.h2`
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: ${p => (p.isDark ? palette.dark.textMuted : palette.light.textMuted)};
+  margin: 3rem 0 0.9rem;
   text-align: left;
 `;
 
-const ThanksItem = styled.div`
-  padding: 1.5rem;
-  border: 1px solid ${props => props.isDark ? '#333' : '#e0dcd5'};
-  border-radius: 12px;
-  transition: border-color 0.3s ease, transform 0.3s ease;
+const Card = styled.div`
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background-color: ${p => (p.isDark ? palette.dark.card : palette.light.card)};
+  border: 1px solid ${p => (p.isDark ? palette.dark.cardBorder : palette.light.cardBorder)};
+  border-radius: 16px;
+  box-shadow: 0 1px 2px ${p => (p.isDark ? palette.dark.cardShadow : palette.light.cardShadow)};
+`;
 
-  &:hover {
-    transform: translateX(5px);
-    border-color: ${props => props.isDark ? '#555' : '#c0b8ae'};
+const CardRow = styled.div`
+  padding: 16px;
+
+  & + & {
+    border-top: 1px solid ${p => (p.isDark ? palette.dark.cardRowSeparator : palette.light.cardRowSeparator)};
   }
 `;
 
 const ThanksName = styled.h3`
-  font-size: 1.1rem;
-  margin-bottom: 0.5rem;
-  font-weight: normal;
+  font-size: 0.98rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
 `;
 
 const ThanksDescription = styled.p`
-  font-size: 0.9rem;
-  opacity: 0.7;
-  line-height: 1.5;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: ${p => (p.isDark ? palette.dark.textMuted : palette.light.textMuted)};
 `;
 
-const ResourcesList = styled.div`
+const ResourceRow = styled.a`
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
   gap: 1rem;
-  margin: 2rem 0;
-  text-align: left;
-`;
-
-const ResourceLink = styled.a`
-  display: block;
-  padding: 1rem 1.5rem;
-  border: 1px solid ${props => props.isDark ? '#333' : '#e0dcd5'};
-  border-radius: 12px;
+  padding: 14px 16px;
   text-decoration: none;
   color: inherit;
-  font-size: 0.9rem;
-  transition: border-color 0.3s ease, transform 0.3s ease, background-color 0.3s ease;
+  transition: background-color 0.15s ease;
 
   &:hover {
-    transform: translateX(5px);
-    border-color: ${props => props.isDark ? '#555' : '#c0b8ae'};
-    background-color: ${props => props.isDark ? '#1a1a1a' : '#f0ede8'};
+    background-color: ${p => (p.isDark ? palette.dark.muted : palette.light.muted)};
+    text-decoration: none;
+  }
+
+  & + & {
+    border-top: 1px solid ${p => (p.isDark ? palette.dark.cardRowSeparator : palette.light.cardRowSeparator)};
   }
 `;
 
 const ResourceName = styled.span`
-  display: block;
-  font-weight: bold;
-  margin-bottom: 0.25rem;
+  font-weight: 600;
+  font-size: 0.92rem;
 `;
 
 const ResourceUrl = styled.span`
-  display: block;
-  font-size: 0.8rem;
-  opacity: 0.6;
-`;
-
-const PlaceholderBlock = styled.div`
-  margin-top: 4rem;
-`;
-
-const Line = styled.div`
-  height: 1px;
-  margin: 1.5rem auto;
-  max-width: 400px;
-  background-color: ${props => props.isDark ? '#444' : '#d0cac2'};
-  transition: background-color 1.5s cubic-bezier(0.4, 0, 0.2, 1);
-
-  &:nth-child(2) {
-    max-width: 300px;
-  }
-
-  &:nth-child(3) {
-    max-width: 200px;
-  }
+  font-family: ${fonts.mono};
+  font-size: 0.78rem;
+  color: ${p => (p.isDark ? palette.dark.accent : palette.light.accent)};
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 `;
 
 function ThanksTo({ isDark }) {
   return (
-    <ThanksToWrapper>
+    <Wrapper>
       <Title>Благодарности</Title>
-      <Subtitle>Тем, кто вдохновил этот проект</Subtitle>
-      
-      <ThanksList>
-        <ThanksItem isDark={isDark}>
+      <Subtitle isDark={isDark}>Тем, кто вдохновил этот проект</Subtitle>
+
+      <Card isDark={isDark}>
+        <CardRow isDark={isDark}>
           <ThanksName>Ethereum Foundation</ThanksName>
-          <ThanksDescription>
+          <ThanksDescription isDark={isDark}>
             За создание децентрализованной платформы, которая делает возможным вечное хранение информации
           </ThanksDescription>
-        </ThanksItem>
+        </CardRow>
 
-        <ThanksItem isDark={isDark}>
+        <CardRow isDark={isDark}>
           <ThanksName>Сообщество IPFS</ThanksName>
-          <ThanksDescription>
+          <ThanksDescription isDark={isDark}>
             За разработку распределенной файловой системы для децентрализованного хранения данных
           </ThanksDescription>
-        </ThanksItem>
+        </CardRow>
 
-        <ThanksItem isDark={isDark}>
+        <CardRow isDark={isDark}>
           <ThanksName>Разработчики React</ThanksName>
-          <ThanksDescription>
+          <ThanksDescription isDark={isDark}>
             За создание библиотеки, которая делает разработку интерфейсов простой и элегантной
           </ThanksDescription>
-        </ThanksItem>
+        </CardRow>
 
-        <ThanksItem isDark={isDark}>
+        <CardRow isDark={isDark}>
           <ThanksName>Все контрибьюторы</ThanksName>
-          <ThanksDescription>
+          <ThanksDescription isDark={isDark}>
             Каждый, кто вносит вклад в развитие децентрализованных технологий и вечного хранения информации
           </ThanksDescription>
-        </ThanksItem>
-      </ThanksList>
+        </CardRow>
+      </Card>
 
-      <SectionTitle>Ресурсы</SectionTitle>
-      
-      <ResourcesList>
-        <ResourceLink 
-          href="https://uiverse.io/kiranmayee-abbireddy/average-insect-70" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          isDark={isDark}
-        >
-          <ResourceName>Background</ResourceName>
-          <ResourceUrl>uiverse.io/kiranmayee-abbireddy/average-insect-70</ResourceUrl>
-        </ResourceLink>
+      <SectionLabel isDark={isDark}>Ресурсы</SectionLabel>
 
-        <ResourceLink 
-          href="https://uiverse.io/AatreyuShau/brown-baboon-8" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          isDark={isDark}
-        >
-          <ResourceName>Button</ResourceName>
-          <ResourceUrl>uiverse.io/AatreyuShau/brown-baboon-8</ResourceUrl>
-        </ResourceLink>
+      <Card isDark={isDark}>
+        <ResourceRow href="https://rsms.me/inter/" target="_blank" rel="noopener noreferrer" isDark={isDark}>
+          <ResourceName>Шрифт Inter</ResourceName>
+          <ResourceUrl isDark={isDark}>rsms.me/inter</ResourceUrl>
+        </ResourceRow>
 
-        <ResourceLink 
-          href="https://uiverse.io/RiccardoRapelli/jolly-chicken-91" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          isDark={isDark}
-        >
-          <ResourceName>Jolly Chicken</ResourceName>
-          <ResourceUrl>uiverse.io/RiccardoRapelli/jolly-chicken-91</ResourceUrl>
-        </ResourceLink>
+        <ResourceRow href="https://design.ubuntu.com/font/" target="_blank" rel="noopener noreferrer" isDark={isDark}>
+          <ResourceName>Шрифт Ubuntu Mono</ResourceName>
+          <ResourceUrl isDark={isDark}>design.ubuntu.com/font</ResourceUrl>
+        </ResourceRow>
 
-        <ResourceLink 
-          href="https://uiverse.io/JkHuger/new-deer-97" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          isDark={isDark}
-        >
-          <ResourceName>New Deer</ResourceName>
-          <ResourceUrl>uiverse.io/JkHuger/new-deer-97</ResourceUrl>
-        </ResourceLink>
-
-        <ResourceLink 
-          href="https://uiverse.io/preet_7613/fat-rattlesnake-0" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          isDark={isDark}
-        >
-          <ResourceName>Fat Rattlesnake</ResourceName>
-          <ResourceUrl>uiverse.io/preet_7613/fat-rattlesnake-0</ResourceUrl>
-        </ResourceLink>
-
-        <ResourceLink 
-          href="https://uiverse.io/Nawsome/fresh-panther-41" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          isDark={isDark}
-        >
-          <ResourceName>Fresh Panther</ResourceName>
-          <ResourceUrl>uiverse.io/Nawsome/fresh-panther-41</ResourceUrl>
-        </ResourceLink>
-      </ResourcesList>
-
-      <PlaceholderBlock>
-        <Line isDark={isDark} />
-        <Line isDark={isDark} />
-        <Line isDark={isDark} />
-      </PlaceholderBlock>
-    </ThanksToWrapper>
+        <ResourceRow href="https://ipfs.tech" target="_blank" rel="noopener noreferrer" isDark={isDark}>
+          <ResourceName>IPFS</ResourceName>
+          <ResourceUrl isDark={isDark}>ipfs.tech</ResourceUrl>
+        </ResourceRow>
+      </Card>
+    </Wrapper>
   )
 }
 
