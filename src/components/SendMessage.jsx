@@ -203,12 +203,6 @@ function SendMessage({ isDark }) {
           </a>
         </ResultBlock>
       )}
-
-      <PlaceholderBlock>
-        <Line isDark={isDark} />
-        <Line isDark={isDark} />
-        <Line isDark={isDark} />
-      </PlaceholderBlock>
     </SendMessageWrapper>
   )
 }
