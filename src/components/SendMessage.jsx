@@ -4,67 +4,57 @@ import { fonts } from '../theme'
 
 // ===== Основные стили =====
 const SendContainer = styled.div`
-  max-width: 640px;
+  max-width: 600px;
   width: 100%;
-  padding: 2.5rem;
+  padding: 2rem;
   background: linear-gradient(145deg, rgba(22, 29, 37, 0.95), rgba(14, 21, 27, 0.9));
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
+  border-radius: 18px;
   backdrop-filter: blur(20px);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
   text-align: left;
   position: relative;
   overflow: hidden;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, #3390ff, transparent);
-  }
 `;
 
 const SendHeader = styled.div`
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   text-align: center;
 `;
 
 const SendTitle = styled.h2`
-  font-size: 1.75rem;
+  font-size: 1.6rem;
   font-weight: 700;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
   color: #e9eef4;
 `;
 
 const SendDescription = styled.p`
   font-size: 0.95rem;
   color: #8d9aa7;
-  line-height: 1.6;
+  line-height: 1.5;
 `;
 
 const ModeSelector = styled.div`
   display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-  padding: 0.25rem;
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+  padding: 0.28rem;
   background: rgba(14, 21, 27, 0.5);
-  border-radius: 12px;
+  border-radius: 11px;
   border: 1px solid rgba(255, 255, 255, 0.06);
   position: relative;
 `;
 
 const ModeButton = styled.button`
   flex: 1;
-  padding: 0.4rem 0.5rem;
+  padding: 0.5rem 0.6rem;
   border: none;
   border-radius: 8px;
   background-color: transparent;
   color: #e9eef4;
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 400;
   transition: none;
   position: relative;
@@ -73,11 +63,11 @@ const ModeButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
+  gap: 0.3rem;
 
   img {
-    width: 40px;
-    height: 40px;
+    width: 35px;
+    height: 35px;
   }
 
   &:hover {
@@ -92,10 +82,10 @@ const ModeButton = styled.button`
 
 const ActiveIndicator = styled.div`
   position: absolute;
-  top: 0.25rem;
-  bottom: 0.25rem;
-  left: 0.25rem;
-  width: calc(50% - 0.25rem);
+  top: 0.28rem;
+  bottom: 0.28rem;
+  left: 0.28rem;
+  width: calc(50% - 0.28rem);
   background-color: rgba(51, 144, 255, 0.15);
   border-radius: 8px;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -114,15 +104,15 @@ const TextAreaWrapper = styled.div`
 
 const TextArea = styled.textarea`
   width: 100%;
-  min-height: 220px;
-  padding: 1.25rem;
+  min-height: 200px;
+  padding: 1.1rem;
   background: rgba(14, 21, 27, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
+  border-radius: 11px;
   color: #e9eef4;
   font-family: ${fonts.sans};
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: 0.95rem;
+  line-height: 1.55;
   resize: none;
   outline: none;
   transition: all 0.2s ease;
@@ -140,9 +130,9 @@ const TextArea = styled.textarea`
 
 const CharCounter = styled.div`
   position: absolute;
-  bottom: 0.75rem;
+  bottom: 0.7rem;
   right: 1rem;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: ${props => props.isNearLimit ? '#e74c3c' : '#8d9aa7'};
   transition: color 0.2s ease;
 `;
@@ -150,8 +140,8 @@ const CharCounter = styled.div`
 const ButtonContainer = styled.div`
   display: flex;
   justify-content: center;
-  margin-top: 1.5rem;
-  min-height: 45px;
+  margin-top: 1.25rem;
+  min-height: 42px;
   align-items: center;
 `;
 
@@ -161,18 +151,18 @@ const BaseButton = styled.button`
   align-items: center;
   gap: 0.5rem;
   border: none;
-  border-radius: 10px;
+  border-radius: 9px;
   color: #ffffff;
   font-family: ${fonts.sans};
   font-size: 0.85rem;
   font-weight: 400;
-  padding: 0.85rem 1.5rem;
+  padding: 0.75rem 1.4rem;
   cursor: pointer;
   transition: background-color 0.15s ease;
   text-decoration: none;
-  height: 45px;
+  height: 42px;
   white-space: nowrap;
-  min-width: 160px;
+  min-width: 150px;
   justify-content: center;
 
   &:disabled {
@@ -205,8 +195,8 @@ const MetaMaskButton = styled(BaseButton)`
   background-color: #f6851b;
 
   img {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
   }
 
   &:hover {
@@ -223,37 +213,30 @@ const MetaMaskButton = styled(BaseButton)`
 `;
 
 const InfoBanner = styled.div`
-  margin-top: 1.5rem;
-  padding: 1rem;
+  margin-top: 1.25rem;
+  padding: 0.9rem;
   background: rgba(51, 144, 255, 0.05);
   border: 1px solid rgba(51, 144, 255, 0.15);
-  border-radius: 12px;
+  border-radius: 11px;
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
+  gap: 0.7rem;
   font-size: 0.85rem;
   color: #8d9aa7;
-  line-height: 1.5;
+  line-height: 1.45;
   transition: all 0.3s ease;
-  min-height: 60px;
+  min-height: 55px;
 
   svg {
     flex-shrink: 0;
     margin-top: 2px;
     color: #3390ff;
+    width: 15px;
+    height: 15px;
   }
 `;
 
 // ===== Иконки =====
-function SendIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 2L11 13" />
-      <path d="M22 2L15 22L11 13L2 9L22 2Z" />
-    </svg>
-  )
-}
-
 function SendHorizontalIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -265,7 +248,7 @@ function SendHorizontalIcon() {
 
 function InfoIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="10" />
       <line x1="12" y1="16" x2="12" y2="12" />
       <line x1="12" y1="8" x2="12.01" y2="8" />
