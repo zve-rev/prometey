@@ -53,10 +53,9 @@ export const palette = {
 
 export const fonts = {
   sans: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, Arial, sans-serif",
-  mono: "'Ubuntu Mono', 'SFMono-Regular', Menlo, Consolas, monospace",
+  mono: "'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace",
 };
 
 export const fontImport =
-  "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ubuntu+Mono:wght@400;700&display=swap');";
+  "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');";
 
-export const t = (isDark) => (isDark ? palette.dark : palette.light);
