@@ -142,7 +142,6 @@ const CTAButton = styled.button`
   padding: 0.85rem 1.5rem;
   cursor: pointer;
   transition: background-color 0.15s ease;
-  box-shadow: 0 4px 20px rgba(51, 144, 255, 0.3);
 
   svg {
     width: 15px;
@@ -152,7 +151,6 @@ const CTAButton = styled.button`
   &:hover {
     background-color: #2a82ea;
     text-decoration: none;
-    box-shadow: 0 6px 25px rgba(51, 144, 255, 0.4);
   }
 `;
 
