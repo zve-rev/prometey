@@ -309,7 +309,7 @@ function SendMessage() {
       <SendHeader>
         <SendTitle>Оставить послание</SendTitle>
         <SendDescription>
-          Ваше сообщение будет навсегда сохранено в децентрализованной сети
+          Ваше сообщение будет навсегда сохранено в децентрализованной сети IPFS
         </SendDescription>
       </SendHeader>
 
@@ -319,7 +319,7 @@ function SendMessage() {
           className={saveMode === 'guest' ? 'active' : ''}
           onClick={() => setSaveMode('guest')}
         >
-          Гостевой режим
+          Продолжить анонимно
         </ModeButton>
         <ModeButton
           className={saveMode === 'web3' ? 'active' : ''}
@@ -363,8 +363,8 @@ function SendMessage() {
         <InfoIcon />
         <span>
           {saveMode === 'web3' 
-            ? 'Web3 режим: сообщение будет подписано вашим кошельком MetaMask и записано в блокчейн от вашего имени'
-            : 'Сообщение будет загружено в IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia'
+            ? 'Сообщение будет подписано вашим кошельком MetaMask и записано в блокчейн Ethereum Sepolia от вашего имени'
+            : 'Сообщение будет загружено в IPFS анонимно, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia'
           }
         </span>
       </InfoBanner>
