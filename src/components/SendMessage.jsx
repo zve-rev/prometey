@@ -36,10 +36,7 @@ const SendTitle = styled.h2`
   font-size: 1.75rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
-  background: linear-gradient(135deg, #e9eef4 0%, #8d9aa7 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #e9eef4;
 `;
 
 const SendDescription = styled.p`
@@ -56,6 +53,7 @@ const ModeSelector = styled.div`
   background: rgba(14, 21, 27, 0.5);
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.06);
+  position: relative;
 `;
 
 const ModeButton = styled.button`
@@ -63,31 +61,41 @@ const ModeButton = styled.button`
   padding: 0.65rem 1rem;
   border: none;
   border-radius: 8px;
-  background-color: ${props => props.active ? 'rgba(51, 144, 255, 0.15)' : 'transparent'};
-  color: ${props => props.active ? '#3390ff' : '#8d9aa7'};
+  background-color: transparent;
+  color: #e9eef4;
   cursor: pointer;
   font-size: 0.85rem;
-  font-weight: ${props => props.active ? '600' : '400'};
-  transition: all 0.2s ease;
+  font-weight: 400;
+  transition: none;
   position: relative;
+  z-index: 1;
+  white-space: nowrap;
 
   &:hover {
-    color: ${props => props.active ? '#3390ff' : '#e9eef4'};
-    background-color: ${props => props.active ? 'rgba(51, 144, 255, 0.15)' : 'rgba(255, 255, 255, 0.03)'};
+    color: #e9eef4;
   }
 
-  ${props => props.active && `
-    &::after {
-      content: '';
-      position: absolute;
-      bottom: -1px;
-      left: 20%;
-      right: 20%;
-      height: 2px;
-      background: #3390ff;
-      border-radius: 2px;
-    }
-  `}
+  &.active {
+    color: #e9eef4;
+    font-weight: 400;
+  }
+`;
+
+const ActiveIndicator = styled.div`
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0.25rem;
+  width: calc(50% - 0.25rem);
+  background-color: rgba(51, 144, 255, 0.15);
+  border-radius: 8px;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 0;
+  pointer-events: none;
+
+  &.right {
+    transform: translateX(100%);
+  }
 `;
 
 const TextAreaWrapper = styled.div`
@@ -106,7 +114,7 @@ const TextArea = styled.textarea`
   font-family: ${fonts.sans};
   font-size: 1rem;
   line-height: 1.6;
-  resize: vertical;
+  resize: none;
   outline: none;
   transition: all 0.2s ease;
   display: block;
@@ -134,59 +142,71 @@ const ButtonContainer = styled.div`
   display: flex;
   justify-content: center;
   margin-top: 1.5rem;
+  min-height: 45px;
+  align-items: center;
 `;
 
-const SendButton = styled.button`
+// Общие стили для обеих кнопок
+const BaseButton = styled.button`
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
   border: none;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #3390ff 0%, #2a82ea 100%);
+  border-radius: 10px;
   color: #ffffff;
   font-family: ${fonts.sans};
-  font-size: 0.9rem;
-  font-weight: 600;
-  padding: 0.9rem 2rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+  padding: 0.85rem 1.5rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s ease;
   text-decoration: none;
-  position: relative;
-  overflow: hidden;
+  height: 45px;
+  white-space: nowrap;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+`;
+
+const SendButton = styled(BaseButton)`
+  background-color: #3390ff;
 
   svg {
-    width: 16px;
-    height: 16px;
-    transition: transform 0.2s ease;
+    width: 15px;
+    height: 15px;
   }
 
   &:hover {
-    background: linear-gradient(135deg, #3b98ff 0%, #3390ff 100%);
-    transform: translateY(-1px);
-    box-shadow: 0 8px 24px rgba(51, 144, 255, 0.3);
-
-    svg {
-      transform: translateX(2px);
-    }
-  }
-
-  &:active {
-    transform: translateY(0);
+    background-color: #2a82ea;
   }
 
   &:disabled {
-    background: rgba(51, 144, 255, 0.3);
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-
+    background-color: rgba(51, 144, 255, 0.4);
+    
     &:hover {
-      transform: none;
-      box-shadow: none;
+      background-color: rgba(51, 144, 255, 0.4);
+    }
+  }
+`;
 
-      svg {
-        transform: none;
-      }
+const MetaMaskButton = styled(BaseButton)`
+  background-color: #f6851b;
+
+  img {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background-color: #e2761b;
+  }
+
+  &:disabled {
+    background-color: rgba(246, 133, 27, 0.4);
+    
+    &:hover {
+      background-color: rgba(246, 133, 27, 0.4);
     }
   }
 `;
@@ -203,6 +223,8 @@ const InfoBanner = styled.div`
   font-size: 0.85rem;
   color: #8d9aa7;
   line-height: 1.5;
+  transition: all 0.3s ease;
+  min-height: 60px;
 
   svg {
     flex-shrink: 0;
@@ -255,7 +277,7 @@ function SendMessage() {
       setMessage('')
       
       if (saveMode === 'web3') {
-        alert('Web3 режим: здесь будет интеграция с MetaMask')
+        alert('Здесь будет интеграция с MetaMask')
       } else {
         alert('Сообщение сохранено! (демо)')
       }
@@ -272,17 +294,18 @@ function SendMessage() {
       </SendHeader>
 
       <ModeSelector>
+        <ActiveIndicator className={saveMode === 'web3' ? 'right' : ''} />
         <ModeButton
-          active={saveMode === 'guest'}
+          className={saveMode === 'guest' ? 'active' : ''}
           onClick={() => setSaveMode('guest')}
         >
           Гостевой режим
         </ModeButton>
         <ModeButton
-          active={saveMode === 'web3'}
+          className={saveMode === 'web3' ? 'active' : ''}
           onClick={() => setSaveMode('web3')}
         >
-          Web3 режим
+          Продолжить с MetaMask
         </ModeButton>
       </ModeSelector>
       
@@ -301,10 +324,17 @@ function SendMessage() {
         </TextAreaWrapper>
         
         <ButtonContainer>
-          <SendButton type="submit" disabled={!message.trim() || isSubmitting}>
-            <SendIcon />
-            {isSubmitting ? 'Сохранение...' : saveMode === 'web3' ? 'Сохранить через MetaMask' : 'Сохранить навсегда'}
-          </SendButton>
+          {saveMode === 'web3' ? (
+            <MetaMaskButton type="submit" disabled={!message.trim() || isSubmitting}>
+              <img src="/MetaMask-icon-fox.svg" alt="MetaMask" />
+              {isSubmitting ? 'Отправка...' : 'Отправить через MetaMask'}
+            </MetaMaskButton>
+          ) : (
+            <SendButton type="submit" disabled={!message.trim() || isSubmitting}>
+              <SendIcon />
+              {isSubmitting ? 'Отправка...' : 'Отправить'}
+            </SendButton>
+          )}
         </ButtonContainer>
       </form>
 
