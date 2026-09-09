@@ -14,6 +14,8 @@ const GlobalStyle = createGlobalStyle`
 
   html {
     font-size: 16px;
+    overflow-y: scroll; /* Всегда показывать вертикальный скроллбар */
+    scrollbar-gutter: stable; /* Резервировать место под скроллбар */
   }
 
   body {
@@ -22,6 +24,7 @@ const GlobalStyle = createGlobalStyle`
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "tnum" 1;
     background-color: #0e151b;
+    overflow-x: hidden; /* Предотвращаем горизонтальный скролл */
   }
 
   a {
@@ -30,6 +33,24 @@ const GlobalStyle = createGlobalStyle`
 
   button, input {
     font-family: inherit;
+  }
+
+  /* Стилизация скроллбара для WebKit браузеров */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0e151b;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #2a343d;
+    border-radius: 5px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a454f;
   }
 `;
 

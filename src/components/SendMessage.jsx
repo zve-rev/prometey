@@ -58,7 +58,7 @@ const ModeSelector = styled.div`
 
 const ModeButton = styled.button`
   flex: 1;
-  padding: 0.65rem 1rem;
+  padding: 0.4rem 0.5rem;
   border: none;
   border-radius: 8px;
   background-color: transparent;
@@ -73,11 +73,11 @@ const ModeButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.25rem;
 
   img {
-    width: 50px;
-    height: 50px;
+    width: 40px;
+    height: 40px;
   }
 
   &:hover {
@@ -172,6 +172,8 @@ const BaseButton = styled.button`
   text-decoration: none;
   height: 45px;
   white-space: nowrap;
+  min-width: 160px;
+  justify-content: center;
 
   &:disabled {
     cursor: not-allowed;
@@ -248,6 +250,15 @@ function SendIcon() {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M22 2L11 13" />
       <path d="M22 2L15 22L11 13L2 9L22 2Z" />
+    </svg>
+  )
+}
+
+function SendHorizontalIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z" />
+      <path d="M6 12h16" />
     </svg>
   )
 }
@@ -337,11 +348,11 @@ function SendMessage() {
           {saveMode === 'web3' ? (
             <MetaMaskButton type="submit" disabled={!message.trim() || isSubmitting}>
               <img src="/MetaMask-icon-fox.svg" alt="MetaMask" />
-              {isSubmitting ? 'Отправка...' : 'Отправить через MetaMask'}
+              {isSubmitting ? 'Отправка...' : 'Отправить'}
             </MetaMaskButton>
           ) : (
             <SendButton type="submit" disabled={!message.trim() || isSubmitting}>
-              <SendIcon />
+              <SendHorizontalIcon />
               {isSubmitting ? 'Отправка...' : 'Отправить'}
             </SendButton>
           )}
