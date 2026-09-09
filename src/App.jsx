@@ -37,6 +37,18 @@ const AppWrapper = styled.div`
   position: relative;
   background-color: #0e151b;
   color: #e9eef4;
+  
+  /* Фоновая картинка с затемнением */
+  background-image: 
+    linear-gradient(rgba(14, 21, 27, 0.7), rgba(14, 21, 27, 0.8)),
+    url('/hero.webp');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  
+  /* Flexbox для вертикального центрирования всего содержимого */
+  display: flex;
+  flex-direction: column;
 `;
 
 const Header = styled.header`
@@ -79,10 +91,17 @@ const LogoText = styled.span`
 `;
 
 const MainContent = styled.main`
-  max-width: 700px;
-  margin: 0 auto;
-  padding: 6rem 1.5rem 4.5rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   text-align: center;
+  
+  max-width: 700px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
   position: relative;
   z-index: 10;
 `;
@@ -93,6 +112,7 @@ const Title = styled.h1`
   letter-spacing: -0.02em;
   line-height: 1.15;
   margin-bottom: 1rem;
+  text-shadow: 0 2px 15px rgba(0, 0, 0, 0.4);
 `;
 
 const Subtitle = styled.p`
@@ -100,6 +120,7 @@ const Subtitle = styled.p`
   line-height: 1.5;
   color: #8d9aa7;
   margin-bottom: 2.5rem;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
 `;
 
 const ButtonContainer = styled.div`
@@ -121,6 +142,7 @@ const CTAButton = styled.button`
   padding: 0.85rem 1.5rem;
   cursor: pointer;
   transition: background-color 0.15s ease;
+  box-shadow: 0 4px 20px rgba(51, 144, 255, 0.3);
 
   svg {
     width: 15px;
@@ -130,6 +152,7 @@ const CTAButton = styled.button`
   &:hover {
     background-color: #2a82ea;
     text-decoration: none;
+    box-shadow: 0 6px 25px rgba(51, 144, 255, 0.4);
   }
 `;
 
