@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react' // Импортирует React и хук useState для хранения состояния компонента.
 import styled from 'styled-components' // Импортирует styled-components для создания стилизованных React-компонентов.
 import { fonts } from '../theme' // Импортирует настройки шрифтов из файла темы.
@@ -200,7 +199,7 @@ const SendButton = styled(BaseButton)`
 `;
 
 const MetaMaskButton = styled(BaseButton)`
-  background-color: #f6851b; /* Задаёт фирменный оранжевый цвет MetaMask. */
+  background-color: #c46514; /* Ещё более приглушённый оранжевый для активной кнопки MetaMask. */
 
   img {
     width: 17px; /* Задаёт ширину иконки MetaMask. */
@@ -208,14 +207,14 @@ const MetaMaskButton = styled(BaseButton)`
   }
 
   &:hover {
-    background-color: #e2761b; /* Затемняет оранжевую кнопку при наведении. */
+    background-color: #b35a12; /* Темнее при наведении. */
   }
 
   &:disabled {
-    background-color: rgba(246, 133, 27, 0.4); /* Делает кнопку полупрозрачной в disabled-состоянии. */
+    background-color: rgba(196, 101, 20, 0.25); /* Делает кнопку полупрозрачной в disabled-состоянии. */
 
     &:hover {
-      background-color: rgba(246, 133, 27, 0.4); /* Не изменяет цвет disabled-кнопки при наведении. */
+      background-color: rgba(196, 101, 20, 0.25); /* Не изменяет цвет disabled-кнопки при наведении. */
     }
   }
 `;
