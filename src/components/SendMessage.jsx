@@ -70,6 +70,15 @@ const ModeButton = styled.button`
   position: relative;
   z-index: 1;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+
+  img {
+    width: 50px;
+    height: 50px;
+  }
 
   &:hover {
     color: #e9eef4;
@@ -305,7 +314,8 @@ function SendMessage() {
           className={saveMode === 'web3' ? 'active' : ''}
           onClick={() => setSaveMode('web3')}
         >
-          Продолжить с MetaMask
+          Продолжить с
+          <img src="/MetaMask-logo-white.svg" alt="MetaMask" />
         </ModeButton>
       </ModeSelector>
       
