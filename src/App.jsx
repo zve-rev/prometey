@@ -1,6 +1,7 @@
 import styled, { createGlobalStyle } from 'styled-components'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
 import { palette, fonts, fontImport } from './theme'
+import SendMessage from './components/SendMessage'
 
 const GlobalStyle = createGlobalStyle`
   ${fontImport}
@@ -128,7 +129,8 @@ const ButtonContainer = styled.div`
   justify-content: center;
 `;
 
-const CTAButton = styled.button`
+// Кнопка теперь — это ссылка (Link)
+const CTAButton = styled(Link)`
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -142,6 +144,7 @@ const CTAButton = styled.button`
   padding: 0.85rem 1.5rem;
   cursor: pointer;
   transition: background-color 0.15s ease;
+  text-decoration: none;
 
   svg {
     width: 15px;
@@ -174,7 +177,7 @@ function App() {
               <LogoMark viewBox="0 0 24 24" fill="none">
                 <path d="M12 2L21 8.5L12 22L3 8.5L12 2Z" fill="#4aa3ff" />
               </LogoMark>
-              <LogoText>Immutable Ink</LogoText>
+              <LogoText>Prometey</LogoText>
             </LogoLink>
           </Header>
 
@@ -183,15 +186,25 @@ function App() {
               path="/"
               element={
                 <MainContent>
-                  <Title>Immutable Ink</Title>
+                  <Title>Prometey</Title>
                   <Subtitle>Дорога к децентрализованному интернету</Subtitle>
 
                   <ButtonContainer>
-                    <CTAButton>
+                    {/* Кнопка теперь ведёт на /send */}
+                    <CTAButton to="/send">
                       <PenLineIcon />
-                      Оставить послание
+                      Отправить послание
                     </CTAButton>
                   </ButtonContainer>
+                </MainContent>
+              }
+            />
+            
+            <Route
+              path="/send"
+              element={
+                <MainContent>
+                  <SendMessage />
                 </MainContent>
               }
             />
