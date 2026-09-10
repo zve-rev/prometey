@@ -2,6 +2,7 @@ import styled, { createGlobalStyle } from 'styled-components'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
 import { palette, fonts, fontImport } from './theme'
 import SendMessage from './components/SendMessage'
+import ReadMessage from './components/ReadMessage'  // ← новый импорт
 
 const GlobalStyle = createGlobalStyle`
   ${fontImport}
@@ -14,8 +15,8 @@ const GlobalStyle = createGlobalStyle`
 
   html {
     font-size: 16px;
-    overflow-y: scroll; /* Всегда показывать вертикальный скроллбар */
-    scrollbar-gutter: stable; /* Резервировать место под скроллбар */
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -24,7 +25,7 @@ const GlobalStyle = createGlobalStyle`
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "tnum" 1;
     background-color: #0e151b;
-    overflow-x: hidden; /* Предотвращаем горизонтальный скролл */
+    overflow-x: hidden;
   }
 
   a {
@@ -35,7 +36,6 @@ const GlobalStyle = createGlobalStyle`
     font-family: inherit;
   }
 
-  /* Стилизация скроллбара для WebKit браузеров */
   ::-webkit-scrollbar {
     width: 10px;
   }
@@ -59,16 +59,12 @@ const AppWrapper = styled.div`
   position: relative;
   background-color: #0e151b;
   color: #e9eef4;
-  
-  /* Фоновая картинка с затемнением */
   background-image: 
     linear-gradient(rgba(14, 21, 27, 0.7), rgba(14, 21, 27, 0.8)),
     url('/hero.webp');
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
-  
-  /* Flexbox для вертикального центрирования всего содержимого */
   display: flex;
   flex-direction: column;
 `;
@@ -79,6 +75,7 @@ const Header = styled.header`
   z-index: 100;
   display: flex;
   align-items: center;
+  justify-content: space-between;  /* ← чтобы логотип слева, ссылки справа */
   gap: 1.5rem;
   padding: 0.85rem 2rem;
   background-color: rgba(14, 21, 27, 0.78);
@@ -112,6 +109,24 @@ const LogoText = styled.span`
   white-space: nowrap;
 `;
 
+const Nav = styled.nav`
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+`;
+
+const NavLink = styled(Link)`
+  color: #8d9aa7;
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: #e9eef4;
+    text-decoration: none;
+  }
+`;
+
 const MainContent = styled.main`
   flex: 1;
   display: flex;
@@ -119,7 +134,6 @@ const MainContent = styled.main`
   justify-content: center;
   align-items: center;
   text-align: center;
-  
   max-width: 700px;
   width: 100%;
   margin: 0 auto;
@@ -145,12 +159,13 @@ const Subtitle = styled.p`
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
 `;
 
-const ButtonContainer = styled.div`
+const ButtonRow = styled.div`
   display: flex;
   justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 `;
 
-// Кнопка теперь — это ссылка (Link)
 const CTAButton = styled(Link)`
   display: inline-flex;
   align-items: center;
@@ -178,11 +193,49 @@ const CTAButton = styled(Link)`
   }
 `;
 
+const SecondaryButton = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  background-color: transparent;
+  color: #e9eef4;
+  font-family: ${fonts.sans};
+  font-size: 0.85rem;
+  font-weight: 400;
+  padding: 0.85rem 1.5rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  text-decoration: none;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.25);
+    text-decoration: none;
+  }
+`;
+
 function PenLineIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 20h9" />
       <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+    </svg>
+  )
+}
+
+function KeyIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="7.5" cy="15.5" r="5.5" />
+      <path d="m21 2-9.6 9.6" />
+      <path d="m15.5 7.5 3 3L22 7l-3-3" />
     </svg>
   )
 }
@@ -200,6 +253,11 @@ function App() {
               </LogoMark>
               <LogoText>Prometey</LogoText>
             </LogoLink>
+
+            <Nav>
+              <NavLink to="/send">Отправить</NavLink>
+              <NavLink to="/read">Восстановить</NavLink>
+            </Nav>
           </Header>
 
           <Routes>
@@ -210,22 +268,35 @@ function App() {
                   <Title>Prometey</Title>
                   <Subtitle>Дорога к децентрализованному интернету</Subtitle>
 
-                  <ButtonContainer>
-                    {/* Кнопка теперь ведёт на /send */}
+                  <ButtonRow>
                     <CTAButton to="/send">
                       <PenLineIcon />
                       Отправить послание
                     </CTAButton>
-                  </ButtonContainer>
+
+                    <SecondaryButton to="/read">
+                      <KeyIcon />
+                      Восстановить
+                    </SecondaryButton>
+                  </ButtonRow>
                 </MainContent>
               }
             />
-            
+
             <Route
               path="/send"
               element={
                 <MainContent>
                   <SendMessage />
+                </MainContent>
+              }
+            />
+
+            <Route
+              path="/read"
+              element={
+                <MainContent>
+                  <ReadMessage />
                 </MainContent>
               }
             />

@@ -1,230 +1,228 @@
-import React, { useState } from 'react' // Импортирует React и хук useState для хранения состояния компонента.
-import styled from 'styled-components' // Импортирует styled-components для создания стилизованных React-компонентов.
-import { fonts } from '../theme' // Импортирует настройки шрифтов из файла темы.
-import { uploadToIPFS } from '../services/ipfs' // Импортирует функцию загрузки в IPFS.
+import React, { useState } from 'react'
+import styled from 'styled-components'
+import { fonts } from '../theme'
+import { uploadToIPFS } from '../services/ipfs'
+import { generateKey, encryptText, packEncryptedMessage } from '../services/crypto'
 
 // ===== Основные стили =====
 
 const SendContainer = styled.div`
-  max-width: 600px; /* Ограничивает максимальную ширину карточки 600px. */
-  width: 100%; /* Позволяет карточке занимать всю доступную ширину родителя. */
-  padding: 1.25rem 2rem 2rem; /* Сверху 20px, по бокам 32px, снизу 32px. */
-  background: linear-gradient(145deg, rgba(22, 29, 37, 0.95), rgba(14, 21, 27, 0.9)); /* Задаёт градиентный фон карточки. */
-  border: 1px solid rgba(255, 255, 255, 0.08); /* Добавляет тонкую полупрозрачную границу. */
-  border-radius: 18px; /* Скругляет углы карточки. */
-  backdrop-filter: blur(20px); /* Размывает содержимое, находящееся позади карточки. */
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); /* Добавляет внешнюю тень. */
-  text-align: left; /* Выравнивает содержимое по левому краю по умолчанию. */
-  position: relative; /* Создаёт контекст позиционирования для дочерних элементов. */
-  overflow: hidden; /* Обрезает содержимое, выходящее за границы карточки. */
+  max-width: 600px;
+  width: 100%;
+  padding: 1.25rem 2rem 2rem;
+  background: linear-gradient(145deg, rgba(22, 29, 37, 0.95), rgba(14, 21, 27, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  text-align: left;
+  position: relative;
+  overflow: hidden;
 `;
 
 const ModeSelector = styled.div`
-  display: flex; /* Размещает кнопки выбора режима в одну строку. */
-  gap: 0.45rem; /* Задаёт расстояние между кнопками. */
-  margin-bottom: 0.75rem; /* Задаёт расстояние до информационной плашки. */
-  padding: 0.28rem; /* Создаёт внутренний отступ вокруг кнопок. */
-  background: rgba(14, 21, 27, 0.5); /* Задаёт полупрозрачный фон переключателя. */
-  border-radius: 11px; /* Скругляет углы переключателя. */
-  border: 1px solid rgba(255, 255, 255, 0.06); /* Добавляет тонкую границу. */
-  position: relative; /* Необходим для абсолютного позиционирования ActiveIndicator. */
+  display: flex;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+  padding: 0.28rem;
+  background: rgba(14, 21, 27, 0.5);
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  position: relative;
 `;
 
 const ModeButton = styled.button`
-  flex: 1; /* Каждая кнопка занимает одинаковую долю доступной ширины. */
-  padding: 0 0.6rem; /* Убирает вертикальные отступы, оставляет горизонтальные. */
-  border: none; /* Убирает стандартную границу кнопки. */
-  border-radius: 8px; /* Скругляет углы кнопки. */
-  background-color: transparent; /* Делает фон кнопки прозрачным. */
-  color: #e9eef4; /* Задаёт цвет текста кнопки. */
-  cursor: pointer; /* Показывает указатель мыши при наведении. */
-  font-size: 0.88rem; /* Задаёт размер текста. */
-  font-weight: 400; /* Задаёт обычную толщину шрифта. */
-  transition: none; /* Отключает анимацию самой кнопки. */
-  position: relative; /* Создаёт контекст позиционирования для содержимого. */
-  z-index: 1; /* Размещает кнопку выше ActiveIndicator. */
-  white-space: nowrap; /* Запрещает перенос текста кнопки на новую строку. */
-  display: inline-flex; /* Использует flex-layout для содержимого кнопки. */
-  align-items: center; /* Выравнивает содержимое по вертикали. */
-  justify-content: center; /* Центрирует содержимое по горизонтали. */
-  gap: 0.3rem; /* Задаёт расстояние между текстом и иконкой. */
+  flex: 1;
+  padding: 0 0.6rem;
+  border: none;
+  border-radius: 8px;
+  background-color: transparent;
+  color: #e9eef4;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 400;
+  transition: none;
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
 
   img {
-    width: 45px; /* Задаёт ширину логотипа MetaMask. */
-    height: 45px; /* Задаёт высоту логотипа MetaMask. */
+    width: 45px;
+    height: 45px;
   }
 
   &:hover {
-    color: #e9eef4; /* Сохраняет цвет текста при наведении. */
+    color: #e9eef4;
   }
 
   &.active {
-    color: #e9eef4; /* Задаёт цвет текста активной кнопки. */
-    font-weight: 400; /* Сохраняет обычную толщину шрифта активной кнопки. */
+    color: #e9eef4;
+    font-weight: 400;
   }
 `;
 
 const ActiveIndicator = styled.div`
-  position: absolute; /* Позволяет свободно позиционировать индикатор внутри ModeSelector. */
-  top: 0.28rem; /* Задаёт верхний отступ индикатора. */
-  bottom: 0.28rem; /* Задаёт нижний отступ индикатора. */
-  left: 0.28rem; /* Задаёт начальную позицию индикатора слева. */
-  width: calc(50% - 0.28rem); /* Задаёт ширину одной половины переключателя. */
-  background-color: rgba(51, 144, 255, 0.15); /* Задаёт полупрозрачный синий фон активного состояния. */
-  border-radius: 8px; /* Скругляет углы индикатора. */
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* Плавно перемещает индикатор между режимами. */
-  z-index: 0; /* Размещает индикатор под кнопками. */
-  pointer-events: none; /* Не позволяет индикатору перехватывать события мыши. */
+  position: absolute;
+  top: 0.28rem;
+  bottom: 0.28rem;
+  left: 0.28rem;
+  width: calc(50% - 0.28rem);
+  background-color: rgba(51, 144, 255, 0.15);
+  border-radius: 8px;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 0;
+  pointer-events: none;
 
   &.right {
-    transform: translateX(100%); /* Перемещает индикатор на вторую половину переключателя. */
+    transform: translateX(100%);
   }
 `;
 
-// Информационная плашка под кнопками режимов
 const InfoBanner = styled.div`
-  margin-bottom: 1.25rem; /* Задаёт расстояние до textarea. */
-  padding: 0.9rem; /* Задаёт внутренний отступ информационного блока. */
-  background: rgba(51, 144, 255, 0.05); /* Задаёт очень слабый синий фон. */
-  border: 1px solid rgba(51, 144, 255, 0.15); /* Добавляет синюю полупрозрачную границу. */
-  border-radius: 11px; /* Скругляет углы информационного блока. */
-  display: flex; /* Размещает иконку и текст в flex-контейнере. */
-  align-items: flex-start; /* Выравнивает элементы по верхнему краю. */
-  gap: 0.7rem; /* Задаёт расстояние между иконкой и текстом. */
-  font-size: 0.85rem; /* Задаёт размер текста. */
-  color: #8d9aa7; /* Задаёт цвет текста. */
-  line-height: 1.45; /* Задаёт межстрочный интервал. */
+  margin-bottom: 1.25rem;
+  padding: 0.9rem;
+  background: rgba(51, 144, 255, 0.05);
+  border: 1px solid rgba(51, 144, 255, 0.15);
+  border-radius: 11px;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: 0.85rem;
+  color: #8d9aa7;
+  line-height: 1.45;
   transition:
-    background-color 0.3s ease, /* Анимирует изменение фона. */
-    border-color 0.3s ease; /* Анимирует изменение цвета границы. */
-  min-height: 55px; /* Гарантирует минимальную высоту информационного блока. */
-  box-sizing: border-box; /* Включает padding и border в расчёт размеров. */
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+  min-height: 55px;
+  box-sizing: border-box;
 
   svg {
-    flex-shrink: 0; /* Запрещает иконке уменьшаться при нехватке места. */
-    margin-top: 2px; /* Немного опускает иконку относительно текста. */
-    color: #3390ff; /* Задаёт синий цвет иконки. */
-    width: 15px; /* Задаёт ширину иконки. */
-    height: 15px; /* Задаёт высоту иконки. */
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #3390ff;
+    width: 15px;
+    height: 15px;
   }
 `;
 
 const TextAreaWrapper = styled.div`
-  position: relative; /* Создаёт контекст позиционирования для счётчика символов. */
-  margin-bottom: 1rem; /* Задаёт расстояние между textarea и кнопкой отправки. */
+  position: relative;
+  margin-bottom: 1rem;
 `;
 
 const TextArea = styled.textarea`
-  width: 100%; /* Растягивает textarea на всю ширину родителя. */
-  min-height: 200px; /* Задаёт минимальную высоту поля. */
-  padding: 1.1rem; /* Задаёт внутренний отступ текста. */
-  background: rgba(14, 21, 27, 0.7); /* Задаёт тёмный полупрозрачный фон. */
-  border: 1px solid rgba(255, 255, 255, 0.1); /* Добавляет границу textarea. */
-  border-radius: 11px; /* Скругляет углы textarea. */
-  color: #e9eef4; /* Задаёт цвет вводимого текста. */
-  font-family: ${fonts.sans}; /* Использует основной sans-serif шрифт проекта. */
-  font-size: 0.95rem; /* Задаёт размер текста. */
-  line-height: 1.55; /* Задаёт межстрочный интервал. */
-  resize: none; /* Запрещает пользователю изменять размер textarea. */
-  outline: none; /* Убирает стандартный outline браузера. */
+  width: 100%;
+  min-height: 200px;
+  padding: 1.1rem;
+  background: rgba(14, 21, 27, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  color: #e9eef4;
+  font-family: ${fonts.sans};
+  font-size: 0.95rem;
+  line-height: 1.55;
+  resize: none;
+  outline: none;
   transition:
-    border-color 0.2s ease, /* Анимирует изменение цвета границы. */
-    box-shadow 0.2s ease; /* Анимирует появление подсветки при фокусе. */
-  display: block; /* Убирает нежелательное поведение inline-элемента. */
-  box-sizing: border-box; /* Включает padding и border в вычисляемую ширину 100%. */
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  display: block;
+  box-sizing: border-box;
 
   &::placeholder {
-    color: rgba(141, 154, 167, 0.5); /* Задаёт приглушённый цвет placeholder. */
+    color: rgba(141, 154, 167, 0.5);
   }
 
   &:focus {
-    border-color: #3390ff; /* Подсвечивает границу синим при фокусе. */
-    box-shadow: 0 0 0 3px rgba(51, 144, 255, 0.1); /* Добавляет внешнюю подсветку при фокусе. */
+    border-color: #3390ff;
+    box-shadow: 0 0 0 3px rgba(51, 144, 255, 0.1);
   }
 `;
 
 const CharCounter = styled.div`
-  position: absolute; /* Позволяет расположить счётчик поверх textarea. */
-  bottom: 0.7rem; /* Размещает счётчик ближе к нижнему краю textarea. */
-  right: 1rem; /* Размещает счётчик справа. */
-  font-size: 0.78rem; /* Задаёт небольшой размер текста счётчика. */
-  color: ${props => props.isNearLimit ? '#e74c3c' : '#8d9aa7'}; /* Красит счётчик красным при приближении к лимиту. */
-  transition: color 0.2s ease; /* Плавно меняет цвет счётчика. */
+  position: absolute;
+  bottom: 0.7rem;
+  right: 1rem;
+  font-size: 0.78rem;
+  color: ${props => props.isNearLimit ? '#e74c3c' : '#8d9aa7'};
+  transition: color 0.2s ease;
 `;
 
 const ButtonContainer = styled.div`
-  display: flex; /* Использует flex-layout для кнопки. */
-  justify-content: center; /* Центрирует кнопку по горизонтали. */
-  margin-top: 1.25rem; /* Задаёт расстояние между textarea и кнопкой. */
-  min-height: 42px; /* Резервирует минимальную высоту под кнопку. */
-  align-items: center; /* Центрирует кнопку по вертикали. */
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+  min-height: 42px;
+  align-items: center;
 `;
 
-// ===== Общие стили для обеих кнопок =====
-
 const BaseButton = styled.button`
-  display: inline-flex; /* Использует flex-layout для содержимого кнопки. */
-  align-items: center; /* Центрирует содержимое по вертикали. */
-  gap: 0.5rem; /* Задаёт расстояние между иконкой и текстом. */
-  border: none; /* Убирает стандартную границу кнопки. */
-  border-radius: 9px; /* Скругляет углы кнопки. */
-  color: #ffffff; /* Задаёт белый цвет текста. */
-  font-family: ${fonts.sans}; /* Использует основной шрифт проекта. */
-  font-size: 0.85rem; /* Задаёт размер текста кнопки. */
-  font-weight: 400; /* Задаёт обычную толщину текста. */
-  padding: 0.75rem 1.4rem; /* Задаёт внутренние отступы кнопки. */
-  cursor: pointer; /* Показывает указатель мыши. */
-  transition: background-color 0.15s ease; /* Плавно изменяет цвет фона при наведении. */
-  text-decoration: none; /* Убирает возможное подчёркивание текста. */
-  height: 42px; /* Задаёт фиксированную высоту кнопки. */
-  white-space: nowrap; /* Запрещает перенос текста. */
-  min-width: 150px; /* Задаёт минимальную ширину кнопки. */
-  justify-content: center; /* Центрирует содержимое кнопки. */
-  box-sizing: border-box; /* Включает padding и border в расчёт размеров. */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: none;
+  border-radius: 9px;
+  color: #ffffff;
+  font-family: ${fonts.sans};
+  font-size: 0.85rem;
+  font-weight: 400;
+  padding: 0.75rem 1.4rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  text-decoration: none;
+  height: 42px;
+  white-space: nowrap;
+  min-width: 150px;
+  justify-content: center;
+  box-sizing: border-box;
 
   &:disabled {
-    cursor: not-allowed; /* Показывает, что кнопка недоступна. */
+    cursor: not-allowed;
   }
 `;
 
 const SendButton = styled(BaseButton)`
-  background-color: #3390ff; /* Задаёт синий фон обычной кнопки отправки. */
+  background-color: #3390ff;
 
   svg {
-    width: 15px; /* Задаёт ширину иконки отправки. */
-    height: 15px; /* Задаёт высоту иконки отправки. */
+    width: 15px;
+    height: 15px;
   }
 
   &:hover {
-    background-color: #2a82ea; /* Затемняет кнопку при наведении. */
+    background-color: #2a82ea;
   }
 
   &:disabled {
-    background-color: rgba(51, 144, 255, 0.4); /* Делает кнопку полупрозрачной в disabled-состоянии. */
+    background-color: rgba(51, 144, 255, 0.4);
 
     &:hover {
-      background-color: rgba(51, 144, 255, 0.4); /* Запрещает изменение цвета disabled-кнопки при наведении. */
+      background-color: rgba(51, 144, 255, 0.4);
     }
   }
 `;
 
 const MetaMaskButton = styled(BaseButton)`
-  background-color: #c46514; /* Приглушённый оранжевый для активной кнопки MetaMask. */
+  background-color: #c46514;
 
   img {
-    width: 17px; /* Задаёт ширину иконки MetaMask. */
-    height: 17px; /* Задаёт высоту иконки MetaMask. */
+    width: 17px;
+    height: 17px;
   }
 
   &:hover {
-    background-color: #b35a12; /* Темнее при наведении. */
+    background-color: #b35a12;
   }
 
   &:disabled {
-    background-color: rgba(196, 101, 20, 0.25); /* Делает кнопку полупрозрачной в disabled-состоянии. */
+    background-color: rgba(196, 101, 20, 0.25);
 
     &:hover {
-      background-color: rgba(196, 101, 20, 0.25); /* Не изменяет цвет disabled-кнопки при наведении. */
+      background-color: rgba(196, 101, 20, 0.25);
     }
   }
 `;
@@ -232,14 +230,14 @@ const MetaMaskButton = styled(BaseButton)`
 // ===== Стили для блока результата =====
 
 const ResultBox = styled.div`
-  margin-top: 1rem; /* Задаёт расстояние от информационного блока. */
-  padding: 0.9rem; /* Задаёт внутренний отступ. */
-  background: rgba(76, 212, 113, 0.08); /* Задаёт слабый зелёный фон. */
-  border: 1px solid rgba(76, 212, 113, 0.25); /* Добавляет зелёную границу. */
-  border-radius: 11px; /* Скругляет углы. */
-  font-size: 0.85rem; /* Задаёт размер текста. */
-  color: #e9eef4; /* Задаёт цвет текста. */
-  animation: fadeIn 0.3s ease; /* Плавно появляется. */
+  margin-top: 1rem;
+  padding: 0.9rem;
+  background: rgba(76, 212, 113, 0.08);
+  border: 1px solid rgba(76, 212, 113, 0.25);
+  border-radius: 11px;
+  font-size: 0.85rem;
+  color: #e9eef4;
+  animation: fadeIn 0.3s ease;
 
   @keyframes fadeIn {
     from {
@@ -254,88 +252,86 @@ const ResultBox = styled.div`
 `;
 
 const ResultTitle = styled.div`
-  font-weight: 600; /* Делает заголовок блока жирным. */
-  margin-bottom: 0.6rem; /* Задаёт расстояние до строк с данными. */
-  color: #4cd471; /* Задаёт зелёный цвет заголовка. */
-  display: flex; /* Размещает иконку и текст в одну строку. */
-  align-items: center; /* Центрирует элементы по вертикали. */
-  gap: 0.4rem; /* Задаёт расстояние между иконкой и текстом. */
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+  color: #4cd471;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
 `;
 
 const ResultRow = styled.div`
-  display: flex; /* Размещает метку и значение в одну строку. */
-  align-items: center; /* Центрирует элементы по вертикали. */
-  gap: 0.5rem; /* Задаёт расстояние между меткой и значением. */
-  margin-bottom: 0.4rem; /* Задаёт расстояние между строками. */
-  font-size: 0.8rem; /* Задаёт размер текста строки. */
-  min-width: 0; /* Позволяет строке сжиматься. */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.8rem;
+  min-width: 0;
 
   span:first-child {
-    color: #8d9aa7; /* Задаёт приглушённый цвет метки. */
-    min-width: 55px; /* Резервирует минимальную ширину для метки. */
-    flex-shrink: 0; /* Запрещает метке сжиматься. */
+    color: #8d9aa7;
+    min-width: 55px;
+    flex-shrink: 0;
   }
 
   a {
-    color: #3390ff; /* Задаёт синий цвет ссылки. */
-    text-decoration: none; /* Убирает подчёркивание. */
-    transition: color 0.15s ease; /* Плавно меняет цвет. */
+    color: #3390ff;
+    text-decoration: none;
+    transition: color 0.15s ease;
 
     &:hover {
-      color: #5ca8ff; /* Осветляет ссылку при наведении. */
-      text-decoration: underline; /* Добавляет подчёркивание при наведении. */
+      color: #5ca8ff;
+      text-decoration: underline;
     }
   }
 `;
 
-// Кликабельный CID для копирования
 const CopyableCode = styled.code`
-  background: rgba(0, 0, 0, 0.3); /* Задаёт тёмный фон для кода. */
-  padding: 0.25rem 0.5rem; /* Задаёт внутренний отступ коду. */
-  border-radius: 4px; /* Скругляет углы кода. */
-  font-size: 0.75rem; /* Задаёт размер шрифта кода. */
-  color: #e9eef4; /* Задаёт цвет текста кода. */
-  font-family: ${fonts.mono}; /* Использует моноширинный шрифт. */
-  cursor: pointer; /* Показывает, что элемент кликабелен. */
-  display: inline-flex; /* Размещает CID и иконку в одну строку. */
-  align-items: center; /* Центрирует содержимое по вертикали. */
-  gap: 0.4rem; /* Задаёт расстояние между CID и иконкой. */
-  transition: background 0.15s ease, color 0.15s ease; /* Плавно меняет цвета. */
-  border: 1px solid transparent; /* Резервирует место под границу. */
-  white-space: nowrap; /* Запрещает перенос текста на новую строку. */
-  overflow: hidden; /* Скрывает выступающий текст. */
-  text-overflow: ellipsis; /* Добавляет многоточие при обрезке. */
-  max-width: 100%; /* Ограничивает максимальную ширину. */
-  min-width: 0; /* Позволяет элементу сжиматься во flex-контейнере. */
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: #e9eef4;
+  font-family: ${fonts.mono};
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background 0.15s ease, color 0.15s ease;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  min-width: 0;
 
   &:hover {
-    background: rgba(51, 144, 255, 0.15); /* Подсвечивает синим при наведении. */
-    border-color: rgba(51, 144, 255, 0.3); /* Добавляет синюю границу при наведении. */
-    color: #5ca8ff; /* Меняет цвет текста при наведении. */
+    background: rgba(51, 144, 255, 0.15);
+    border-color: rgba(51, 144, 255, 0.3);
+    color: #5ca8ff;
   }
 
   &:active {
-    transform: scale(0.98); /* Немного уменьшает при нажатии. */
+    transform: scale(0.98);
   }
 
   svg {
-    flex-shrink: 0; /* Запрещает иконке уменьшаться. */
-    opacity: 0.7; /* Немного приглушает иконку. */
+    flex-shrink: 0;
+    opacity: 0.7;
   }
 
   &:hover svg {
-    opacity: 1; /* Делает иконку ярче при наведении. */
+    opacity: 1;
   }
 `;
 
-// Подсказка "Скопировано!"
 const CopiedHint = styled.span`
-  color: #4cd471; /* Задаёт зелёный цвет. */
-  font-size: 0.75rem; /* Задаёт небольшой размер. */
-  margin-left: 0.4rem; /* Немного отступает слева. */
-  animation: fadeIn 0.2s ease; /* Плавно появляется. */
-  white-space: nowrap; /* Запрещает перенос текста. */
-  flex-shrink: 0; /* Запрещает подсказке сжиматься. */
+  color: #4cd471;
+  font-size: 0.75rem;
+  margin-left: 0.4rem;
+  animation: fadeIn 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 
   @keyframes fadeIn {
     from { opacity: 0; transform: translateX(-5px); }
@@ -343,18 +339,30 @@ const CopiedHint = styled.span`
   }
 `;
 
+const WarningText = styled.div`
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.75rem;
+  color: #e74c3c;
+  line-height: 1.4;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+    width: 13px;
+    height: 13px;
+  }
+`;
+
 // ===== Иконки =====
 
 function SendHorizontalIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z" />
       <path d="M6 12h16" />
     </svg>
@@ -363,16 +371,7 @@ function SendHorizontalIcon() {
 
 function InfoIcon() {
   return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="10" />
       <line x1="12" y1="16" x2="12" y2="12" />
       <line x1="12" y1="8" x2="12.01" y2="8" />
@@ -380,40 +379,30 @@ function InfoIcon() {
   )
 }
 
-// Иконка галочки в круге — Lucide CircleCheck
 function CircleCheckIcon() {
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="10" />
       <path d="m9 12 2 2 4-4" />
     </svg>
   )
 }
 
-// Иконка копирования (квадратики) — Lucide Copy
 function CopyIcon() {
   return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+  )
+}
+
+function AlertIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+      <line x1="12" y1="9" x2="12" y2="13" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
     </svg>
   )
 }
@@ -421,22 +410,19 @@ function CopyIcon() {
 // ===== Компонент =====
 
 function SendMessage() {
-  const [message, setMessage] = useState('') // Хранит текущее содержимое textarea.
-  const [isSubmitting, setIsSubmitting] = useState(false) // Хранит состояние процесса отправки.
-  const [saveMode, setSaveMode] = useState('guest') // Хранит выбранный режим сохранения: guest или web3.
-  const [result, setResult] = useState(null) // Хранит результат успешной отправки.
-  const [copied, setCopied] = useState(false) // Хранит состояние "CID скопирован".
+  const [message, setMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [saveMode, setSaveMode] = useState('guest')
+  const [result, setResult] = useState(null)
+  const [copiedField, setCopiedField] = useState(null)
 
-  const MAX_LENGTH = 1000 // Задаёт максимальное количество символов сообщения.
+  const MAX_LENGTH = 1000
 
-  // Копирует CID в буфер обмена и показывает подсказку.
-  const copyToClipboard = async (text) => {
+  const copyToClipboard = async (text, field) => {
     try {
-      // Современный API буфера обмена.
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text)
       } else {
-        // Fallback для http://localhost и старых браузеров.
         const textArea = document.createElement('textarea')
         textArea.value = text
         textArea.style.position = 'fixed'
@@ -447,37 +433,47 @@ function SendMessage() {
         document.body.removeChild(textArea)
       }
 
-      setCopied(true) // Показывает подсказку "Скопировано!".
-      setTimeout(() => setCopied(false), 2000) // Скрывает подсказку через 2 секунды.
+      setCopiedField(field)
+      setTimeout(() => setCopiedField(null), 2000)
     } catch (error) {
-      console.error('Не удалось скопировать CID:', error)
+      console.error('Не удалось скопировать:', error)
     }
   }
 
   const handleSubmit = async (e) => {
-    e.preventDefault() // Отменяет стандартную отправку HTML-формы.
-    if (!message.trim()) return // Прекращает выполнение, если сообщение состоит только из пробелов.
+    e.preventDefault()
+    if (!message.trim()) return
 
-    setIsSubmitting(true) // Переводит компонент в состояние отправки.
-    setResult(null) // Сбрасывает предыдущий результат.
-    setCopied(false) // Сбрасывает состояние копирования.
+    setIsSubmitting(true)
+    setResult(null)
+    setCopiedField(null)
 
     try {
       if (saveMode === 'guest') {
-        // Анонимный режим — загружаем текст в IPFS.
-        const { cid, size } = await uploadToIPFS(message)
+        // 1. Генерируем AES-256 ключ.
+        const key = await generateKey()
 
-        console.log('Успешно загружено в IPFS:', { cid, size })
+        // 2. Шифруем текст этим ключом.
+        const { iv, ciphertext } = await encryptText(message, key)
 
+        // 3. Упаковываем в JSON для хранения в IPFS.
+        const packed = packEncryptedMessage({ iv, ciphertext })
+
+        // 4. Загружаем зашифрованный JSON в IPFS.
+        const { cid } = await uploadToIPFS(packed, 'encrypted.json')
+
+        console.log('Зашифровано и загружено:', { cid })
+
+        // 5. Показываем пользователю CID и КЛЮЧ.
         setResult({
           cid,
-          size,
+          key,
           mode: 'guest'
         })
 
-        setMessage('') // Очищает textarea после успешной отправки.
+        setMessage('')
       } else {
-        // Web3 режим — заглушка до реализации интеграции с MetaMask.
+        // Web3 режим — пока заглушка.
         await new Promise(resolve => setTimeout(resolve, 1000))
         alert('Здесь будет интеграция с MetaMask')
       }
@@ -485,7 +481,7 @@ function SendMessage() {
       console.error('Ошибка отправки:', error)
       alert('Ошибка при отправке: ' + error.message)
     } finally {
-      setIsSubmitting(false) // Возвращает компонент в обычное состояние.
+      setIsSubmitting(false)
     }
   }
 
@@ -516,8 +512,8 @@ function SendMessage() {
         <InfoIcon />
         <span>
           {saveMode === 'web3'
-            ? 'После подписания кошельком MetaMask сообщение будет загружено в сеть IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia и передан Вам.'
-            : 'Сообщение будет загружено в сеть IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia и передан Вам.'}
+            ? 'Сообщение будет зашифровано, загружено в IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia от вашего имени.'
+            : 'Сообщение будет зашифровано, загружено в IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia.'}
         </span>
       </InfoBanner>
 
@@ -542,18 +538,12 @@ function SendMessage() {
 
         <ButtonContainer>
           {saveMode === 'web3' ? (
-            <MetaMaskButton
-              type="submit"
-              disabled={!message.trim() || isSubmitting}
-            >
+            <MetaMaskButton type="submit" disabled={!message.trim() || isSubmitting}>
               <img src="/MetaMask-icon-fox.svg" alt="MetaMask" />
               {isSubmitting ? 'Отправка...' : 'Отправить'}
             </MetaMaskButton>
           ) : (
-            <SendButton
-              type="submit"
-              disabled={!message.trim() || isSubmitting}
-            >
+            <SendButton type="submit" disabled={!message.trim() || isSubmitting}>
               <SendHorizontalIcon />
               {isSubmitting ? 'Отправка...' : 'Отправить'}
             </SendButton>
@@ -565,21 +555,25 @@ function SendMessage() {
         <ResultBox>
           <ResultTitle>
             <CircleCheckIcon />
-            Успешно
+            Успешно зашифровано и сохранено
           </ResultTitle>
 
           <ResultRow>
             <span>CID:</span>
-            <CopyableCode onClick={() => copyToClipboard(result.cid)}>
+            <CopyableCode onClick={() => copyToClipboard(result.cid, 'cid')}>
               {result.cid}
               <CopyIcon />
             </CopyableCode>
-            {copied && <CopiedHint>Скопировано!</CopiedHint>}
+            {copiedField === 'cid' && <CopiedHint>Скопировано!</CopiedHint>}
           </ResultRow>
 
           <ResultRow>
-            <span>Размер:</span>
-            <span>{result.size} байт</span>
+            <span>Ключ:</span>
+            <CopyableCode onClick={() => copyToClipboard(result.key, 'key')}>
+              {result.key}
+              <CopyIcon />
+            </CopyableCode>
+            {copiedField === 'key' && <CopiedHint>Скопировано!</CopiedHint>}
           </ResultRow>
 
           <ResultRow>
@@ -589,9 +583,14 @@ function SendMessage() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Открыть локально
+              Открыть локально (зашифрованный JSON)
             </a>
           </ResultRow>
+
+          <WarningText>
+            <AlertIcon />
+            Сохраните ключ отдельно от CID. Без него расшифровать сообщение невозможно.
+          </WarningText>
         </ResultBox>
       )}
     </SendContainer>
