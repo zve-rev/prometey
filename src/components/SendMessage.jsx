@@ -19,29 +19,10 @@ const SendContainer = styled.div`
   overflow: hidden; /* Обрезает содержимое, выходящее за границы карточки. */
 `;
 
-const SendHeader = styled.div`
-  margin-bottom: 1.15rem; /* Задаёт расстояние между заголовком и переключателем режима. */
-  text-align: center; /* Центрирует заголовок и описание. */
-`;
-
-const SendTitle = styled.h2`
-  font-size: 1.6rem; /* Задаёт размер шрифта заголовка. */
-  font-weight: 700; /* Делает заголовок жирным. */
-  margin: 0 0 0.75rem; /* Задаёт расстояние до описания. */
-  color: #e9eef4; /* Задаёт цвет заголовка. */
-`;
-
-const SendDescription = styled.p`
-  font-size: 0.95rem; /* Задаёт размер шрифта описания. */
-  color: #8d9aa7; /* Задаёт приглушённый цвет описания. */
-  line-height: 1.5; /* Задаёт межстрочный интервал. */
-  margin: 0; /* Убирает стандартные margin браузера у paragraph. */
-`;
-
 const ModeSelector = styled.div`
   display: flex; /* Размещает кнопки выбора режима в одну строку. */
   gap: 0.45rem; /* Задаёт расстояние между кнопками. */
-  margin-bottom: 1.25rem; /* Задаёт расстояние до textarea. */
+  margin-bottom: 0.75rem; /* Задаёт расстояние до информационной плашки. */
   padding: 0.28rem; /* Создаёт внутренний отступ вокруг кнопок. */
   background: rgba(14, 21, 27, 0.5); /* Задаёт полупрозрачный фон переключателя. */
   border-radius: 11px; /* Скругляет углы переключателя. */
@@ -51,7 +32,7 @@ const ModeSelector = styled.div`
 
 const ModeButton = styled.button`
   flex: 1; /* Каждая кнопка занимает одинаковую долю доступной ширины. */
-  padding: 0.5rem 0.6rem; /* Задаёт вертикальные и горизонтальные внутренние отступы. */
+  padding: 0 0.6rem; /* Убирает вертикальные отступы, оставляет горизонтальные. */
   border: none; /* Убирает стандартную границу кнопки. */
   border-radius: 8px; /* Скругляет углы кнопки. */
   background-color: transparent; /* Делает фон кнопки прозрачным. */
@@ -69,8 +50,8 @@ const ModeButton = styled.button`
   gap: 0.3rem; /* Задаёт расстояние между текстом и иконкой. */
 
   img {
-    width: 35px; /* Задаёт ширину логотипа MetaMask. */
-    height: 35px; /* Задаёт высоту логотипа MetaMask. */
+    width: 45px; /* Задаёт ширину логотипа MetaMask. */
+    height: 45px; /* Задаёт высоту логотипа MetaMask. */
   }
 
   &:hover {
@@ -97,6 +78,34 @@ const ActiveIndicator = styled.div`
 
   &.right {
     transform: translateX(100%); /* Перемещает индикатор на вторую половину переключателя. */
+  }
+`;
+
+// Информационная плашка под кнопками режимов
+const InfoBanner = styled.div`
+  margin-bottom: 1.25rem; /* Задаёт расстояние до textarea. */
+  padding: 0.9rem; /* Задаёт внутренний отступ информационного блока. */
+  background: rgba(51, 144, 255, 0.05); /* Задаёт очень слабый синий фон. */
+  border: 1px solid rgba(51, 144, 255, 0.15); /* Добавляет синюю полупрозрачную границу. */
+  border-radius: 11px; /* Скругляет углы информационного блока. */
+  display: flex; /* Размещает иконку и текст в flex-контейнере. */
+  align-items: flex-start; /* Выравнивает элементы по верхнему краю. */
+  gap: 0.7rem; /* Задаёт расстояние между иконкой и текстом. */
+  font-size: 0.85rem; /* Задаёт размер текста. */
+  color: #8d9aa7; /* Задаёт цвет текста. */
+  line-height: 1.45; /* Задаёт межстрочный интервал. */
+  transition:
+    background-color 0.3s ease, /* Анимирует изменение фона. */
+    border-color 0.3s ease; /* Анимирует изменение цвета границы. */
+  min-height: 55px; /* Гарантирует минимальную высоту информационного блока. */
+  box-sizing: border-box; /* Включает padding и border в расчёт размеров. */
+
+  svg {
+    flex-shrink: 0; /* Запрещает иконке уменьшаться при нехватке места. */
+    margin-top: 2px; /* Немного опускает иконку относительно текста. */
+    color: #3390ff; /* Задаёт синий цвет иконки. */
+    width: 15px; /* Задаёт ширину иконки. */
+    height: 15px; /* Задаёт высоту иконки. */
   }
 `;
 
@@ -217,33 +226,6 @@ const MetaMaskButton = styled(BaseButton)`
     &:hover {
       background-color: rgba(196, 101, 20, 0.25); /* Не изменяет цвет disabled-кнопки при наведении. */
     }
-  }
-`;
-
-const InfoBanner = styled.div`
-  margin-top: 1.25rem; /* Задаёт расстояние между кнопкой и информационным блоком. */
-  padding: 0.9rem; /* Задаёт внутренний отступ информационного блока. */
-  background: rgba(51, 144, 255, 0.05); /* Задаёт очень слабый синий фон. */
-  border: 1px solid rgba(51, 144, 255, 0.15); /* Добавляет синюю полупрозрачную границу. */
-  border-radius: 11px; /* Скругляет углы информационного блока. */
-  display: flex; /* Размещает иконку и текст в flex-контейнере. */
-  align-items: flex-start; /* Выравнивает элементы по верхнему краю. */
-  gap: 0.7rem; /* Задаёт расстояние между иконкой и текстом. */
-  font-size: 0.85rem; /* Задаёт размер текста. */
-  color: #8d9aa7; /* Задаёт цвет текста. */
-  line-height: 1.45; /* Задаёт межстрочный интервал. */
-  transition:
-    background-color 0.3s ease, /* Анимирует изменение фона. */
-    border-color 0.3s ease; /* Анимирует изменение цвета границы. */
-  min-height: 55px; /* Гарантирует минимальную высоту информационного блока. */
-  box-sizing: border-box; /* Включает padding и border в расчёт размеров. */
-
-  svg {
-    flex-shrink: 0; /* Запрещает иконке уменьшаться при нехватке места. */
-    margin-top: 2px; /* Немного опускает иконку относительно текста. */
-    color: #3390ff; /* Задаёт синий цвет иконки. */
-    width: 15px; /* Задаёт ширину иконки. */
-    height: 15px; /* Задаёт высоту иконки. */
   }
 `;
 
@@ -507,14 +489,6 @@ function SendMessage() {
 
   return (
     <SendContainer>
-      <SendHeader>
-        <SendTitle>Оставить послание</SendTitle>
-
-        <SendDescription>
-          Ваше сообщение будет навсегда сохранено в децентрализованной сети IPFS
-        </SendDescription>
-      </SendHeader>
-
       <ModeSelector>
         <ActiveIndicator className={saveMode === 'web3' ? 'right' : ''} />
 
@@ -535,6 +509,15 @@ function SendMessage() {
           <img src="/MetaMask-logo-white.svg" alt="MetaMask" />
         </ModeButton>
       </ModeSelector>
+
+      <InfoBanner>
+        <InfoIcon />
+        <span>
+          {saveMode === 'web3'
+            ? 'После подписания кошельком MetaMask сообщение будет загружено в сеть IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia и передан Вам.'
+            : 'Сообщение будет загружено в сеть IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia и передан Вам.'}
+        </span>
+      </InfoBanner>
 
       <form onSubmit={handleSubmit}>
         <TextAreaWrapper>
@@ -609,16 +592,6 @@ function SendMessage() {
           </ResultRow>
         </ResultBox>
       )}
-
-      <InfoBanner>
-        <InfoIcon />
-
-        <span>
-          {saveMode === 'web3'
-            ? 'После подписания кошельком MetaMask сообщение будет загружено в сеть IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia и передан Вам.'
-            : 'Сообщение будет загружено в сеть IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia и передан Вам.'}
-        </span>
-      </InfoBanner>
     </SendContainer>
   )
 }
