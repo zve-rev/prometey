@@ -380,7 +380,8 @@ function InfoIcon() {
   )
 }
 
-function CheckIcon() {
+// Иконка галочки в круге — Lucide CircleCheck
+function CircleCheckIcon() {
   return (
     <svg
       width="16"
@@ -388,11 +389,12 @@ function CheckIcon() {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.5"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <polyline points="20 6 9 17 4 12" />
+      <circle cx="12" cy="12" r="10" />
+      <path d="m9 12 2 2 4-4" />
     </svg>
   )
 }
@@ -562,8 +564,8 @@ function SendMessage() {
       {result && (
         <ResultBox>
           <ResultTitle>
-            <CheckIcon />
-            Сообщение сохранено в IPFS
+            <CircleCheckIcon />
+            Успешно
           </ResultTitle>
 
           <ResultRow>
