@@ -1,6 +1,7 @@
 import React, { useState } from 'react' // Импортирует React и хук useState для хранения состояния компонента.
 import styled from 'styled-components' // Импортирует styled-components для создания стилизованных React-компонентов.
 import { fonts } from '../theme' // Импортирует настройки шрифтов из файла темы.
+import { uploadToIPFS } from '../services/ipfs' // Импортирует функцию загрузки в IPFS.
 
 // ===== Основные стили =====
 
@@ -26,7 +27,7 @@ const SendHeader = styled.div`
 const SendTitle = styled.h2`
   font-size: 1.6rem; /* Задаёт размер шрифта заголовка. */
   font-weight: 700; /* Делает заголовок жирным. */
-  margin: 0 0 0.75rem; /* Увеличено расстояние до описания с 0.25rem до 0.75rem. */
+  margin: 0 0 0.75rem; /* Задаёт расстояние до описания. */
   color: #e9eef4; /* Задаёт цвет заголовка. */
 `;
 
@@ -199,7 +200,7 @@ const SendButton = styled(BaseButton)`
 `;
 
 const MetaMaskButton = styled(BaseButton)`
-  background-color: #c46514; /* Ещё более приглушённый оранжевый для активной кнопки MetaMask. */
+  background-color: #c46514; /* Приглушённый оранжевый для активной кнопки MetaMask. */
 
   img {
     width: 17px; /* Задаёт ширину иконки MetaMask. */
@@ -246,6 +247,74 @@ const InfoBanner = styled.div`
   }
 `;
 
+// ===== Стили для блока результата =====
+
+const ResultBox = styled.div`
+  margin-top: 1rem; /* Задаёт расстояние от информационного блока. */
+  padding: 0.9rem; /* Задаёт внутренний отступ. */
+  background: rgba(76, 212, 113, 0.08); /* Задаёт слабый зелёный фон. */
+  border: 1px solid rgba(76, 212, 113, 0.25); /* Добавляет зелёную границу. */
+  border-radius: 11px; /* Скругляет углы. */
+  font-size: 0.85rem; /* Задаёт размер текста. */
+  color: #e9eef4; /* Задаёт цвет текста. */
+  animation: fadeIn 0.3s ease; /* Плавно появляется. */
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+`;
+
+const ResultTitle = styled.div`
+  font-weight: 600; /* Делает заголовок блока жирным. */
+  margin-bottom: 0.6rem; /* Задаёт расстояние до строк с данными. */
+  color: #4cd471; /* Задаёт зелёный цвет заголовка. */
+  display: flex; /* Размещает иконку и текст в одну строку. */
+  align-items: center; /* Центрирует элементы по вертикали. */
+  gap: 0.4rem; /* Задаёт расстояние между иконкой и текстом. */
+`;
+
+const ResultRow = styled.div`
+  display: flex; /* Размещает метку и значение в одну строку. */
+  align-items: flex-start; /* Выравнивает элементы по верхнему краю. */
+  gap: 0.5rem; /* Задаёт расстояние между меткой и значением. */
+  margin-bottom: 0.4rem; /* Задаёт расстояние между строками. */
+  font-size: 0.8rem; /* Задаёт размер текста строки. */
+
+  span:first-child {
+    color: #8d9aa7; /* Задаёт приглушённый цвет метки. */
+    min-width: 55px; /* Резервирует минимальную ширину для метки. */
+    flex-shrink: 0; /* Запрещает метке сжиматься. */
+  }
+
+  code {
+    background: rgba(0, 0, 0, 0.3); /* Задаёт тёмный фон для кода. */
+    padding: 0.15rem 0.4rem; /* Задаёт внутренний отступ коду. */
+    border-radius: 4px; /* Скругляет углы кода. */
+    font-size: 0.75rem; /* Задаёт размер шрифта кода. */
+    word-break: break-all; /* Разрешает перенос длинных CID. */
+    color: #e9eef4; /* Задаёт цвет текста кода. */
+    font-family: ${fonts.mono}; /* Использует моноширинный шрифт. */
+  }
+
+  a {
+    color: #3390ff; /* Задаёт синий цвет ссылки. */
+    text-decoration: none; /* Убирает подчёркивание. */
+    transition: color 0.15s ease; /* Плавно меняет цвет. */
+
+    &:hover {
+      color: #5ca8ff; /* Осветляет ссылку при наведении. */
+      text-decoration: underline; /* Добавляет подчёркивание при наведении. */
+    }
+  }
+`;
+
 // ===== Иконки =====
 
 function SendHorizontalIcon() {
@@ -283,12 +352,30 @@ function InfoIcon() {
   )
 }
 
+function CheckIcon() {
+  return (
+    <svg
+      width="16" // Задаёт ширину SVG.
+      height="16" // Задаёт высоту SVG.
+      viewBox="0 0 24 24" // Определяет систему координат SVG.
+      fill="none" // Убирает заливку SVG.
+      stroke="currentColor" // Использует текущий цвет элемента.
+      strokeWidth="2.5" // Задаёт толщину линий.
+      strokeLinecap="round" // Скругляет концы линий.
+      strokeLinejoin="round" // Скругляет соединения линий.
+    >
+      <polyline points="20 6 9 17 4 12" /> {/* Рисует галочку. */}
+    </svg>
+  )
+}
+
 // ===== Компонент =====
 
 function SendMessage() {
   const [message, setMessage] = useState('') // Хранит текущее содержимое textarea.
   const [isSubmitting, setIsSubmitting] = useState(false) // Хранит состояние процесса отправки.
   const [saveMode, setSaveMode] = useState('guest') // Хранит выбранный режим сохранения: guest или web3.
+  const [result, setResult] = useState(null) // Хранит результат успешной отправки.
 
   const MAX_LENGTH = 1000 // Задаёт максимальное количество символов сообщения.
 
@@ -297,20 +384,33 @@ function SendMessage() {
     if (!message.trim()) return // Прекращает выполнение, если сообщение состоит только из пробелов.
 
     setIsSubmitting(true) // Переводит компонент в состояние отправки.
+    setResult(null) // Сбрасывает предыдущий результат.
 
-    console.log('Отправляем сообщение:', message) // Выводит сообщение в консоль для текущего demo-поведения.
-    console.log('Режим:', saveMode) // Выводит выбранный режим сохранения в консоль.
+    try {
+      if (saveMode === 'guest') {
+        // Анонимный режим — загружаем текст в IPFS.
+        const { cid, size } = await uploadToIPFS(message)
 
-    setTimeout(() => {
-      setIsSubmitting(false) // Возвращает компонент в обычное состояние после имитации отправки.
-      setMessage('') // Очищает textarea после отправки.
+        console.log('Успешно загружено в IPFS:', { cid, size })
 
-      if (saveMode === 'web3') {
-        alert('Здесь будет интеграция с MetaMask') // Показывает demo-сообщение для Web3-режима.
+        setResult({
+          cid,
+          size,
+          mode: 'guest'
+        })
+
+        setMessage('') // Очищает textarea после успешной отправки.
       } else {
-        alert('Сообщение сохранено! (демо)') // Показывает demo-сообщение для анонимного режима.
+        // Web3 режим — заглушка до реализации интеграции с MetaMask.
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        alert('Здесь будет интеграция с MetaMask')
       }
-    }, 1500) // Имитирует задержку отправки в 1500 миллисекунд.
+    } catch (error) {
+      console.error('Ошибка отправки:', error)
+      alert('Ошибка при отправке: ' + error.message)
+    } finally {
+      setIsSubmitting(false) // Возвращает компонент в обычное состояние.
+    }
   }
 
   return (
@@ -386,13 +486,43 @@ function SendMessage() {
         </ButtonContainer>
       </form>
 
+      {result && (
+        <ResultBox>
+          <ResultTitle>
+            <CheckIcon />
+            Сообщение сохранено в IPFS
+          </ResultTitle>
+
+          <ResultRow>
+            <span>CID:</span>
+            <code>{result.cid}</code>
+          </ResultRow>
+
+          <ResultRow>
+            <span>Размер:</span>
+            <span>{result.size} байт</span>
+          </ResultRow>
+
+          <ResultRow>
+            <span>Ссылка:</span>
+            <a
+              href={`http://127.0.0.1:8080/ipfs/${result.cid}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Открыть локально
+            </a>
+          </ResultRow>
+        </ResultBox>
+      )}
+
       <InfoBanner>
         <InfoIcon /> {/* Показывает информационную иконку. */}
 
         <span>
           {saveMode === 'web3'
-            ? 'Сообщение будет подписано вашим кошельком MetaMask и записано в блокчейн Ethereum Sepolia от вашего имени'
-            : 'Сообщение будет загружено в IPFS анонимно, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia'}
+            ? 'После подписания кошельком MetaMask сообщение будет загружено в сеть IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia и передан Вам.'
+            : 'Сообщение будет загружено в сеть IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia и передан Вам.'}
         </span> {/* Показывает информацию в зависимости от выбранного режима. */}
       </InfoBanner>
     </SendContainer>
