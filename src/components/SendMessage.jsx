@@ -282,25 +282,16 @@ const ResultTitle = styled.div`
 
 const ResultRow = styled.div`
   display: flex; /* Размещает метку и значение в одну строку. */
-  align-items: flex-start; /* Выравнивает элементы по верхнему краю. */
+  align-items: center; /* Центрирует элементы по вертикали. */
   gap: 0.5rem; /* Задаёт расстояние между меткой и значением. */
   margin-bottom: 0.4rem; /* Задаёт расстояние между строками. */
   font-size: 0.8rem; /* Задаёт размер текста строки. */
+  min-width: 0; /* Позволяет строке сжиматься. */
 
   span:first-child {
     color: #8d9aa7; /* Задаёт приглушённый цвет метки. */
     min-width: 55px; /* Резервирует минимальную ширину для метки. */
     flex-shrink: 0; /* Запрещает метке сжиматься. */
-  }
-
-  code {
-    background: rgba(0, 0, 0, 0.3); /* Задаёт тёмный фон для кода. */
-    padding: 0.15rem 0.4rem; /* Задаёт внутренний отступ коду. */
-    border-radius: 4px; /* Скругляет углы кода. */
-    font-size: 0.75rem; /* Задаёт размер шрифта кода. */
-    word-break: break-all; /* Разрешает перенос длинных CID. */
-    color: #e9eef4; /* Задаёт цвет текста кода. */
-    font-family: ${fonts.mono}; /* Использует моноширинный шрифт. */
   }
 
   a {
@@ -315,20 +306,75 @@ const ResultRow = styled.div`
   }
 `;
 
+// Кликабельный CID для копирования
+const CopyableCode = styled.code`
+  background: rgba(0, 0, 0, 0.3); /* Задаёт тёмный фон для кода. */
+  padding: 0.25rem 0.5rem; /* Задаёт внутренний отступ коду. */
+  border-radius: 4px; /* Скругляет углы кода. */
+  font-size: 0.75rem; /* Задаёт размер шрифта кода. */
+  color: #e9eef4; /* Задаёт цвет текста кода. */
+  font-family: ${fonts.mono}; /* Использует моноширинный шрифт. */
+  cursor: pointer; /* Показывает, что элемент кликабелен. */
+  display: inline-flex; /* Размещает CID и иконку в одну строку. */
+  align-items: center; /* Центрирует содержимое по вертикали. */
+  gap: 0.4rem; /* Задаёт расстояние между CID и иконкой. */
+  transition: background 0.15s ease, color 0.15s ease; /* Плавно меняет цвета. */
+  border: 1px solid transparent; /* Резервирует место под границу. */
+  white-space: nowrap; /* Запрещает перенос текста на новую строку. */
+  overflow: hidden; /* Скрывает выступающий текст. */
+  text-overflow: ellipsis; /* Добавляет многоточие при обрезке. */
+  max-width: 100%; /* Ограничивает максимальную ширину. */
+  min-width: 0; /* Позволяет элементу сжиматься во flex-контейнере. */
+
+  &:hover {
+    background: rgba(51, 144, 255, 0.15); /* Подсвечивает синим при наведении. */
+    border-color: rgba(51, 144, 255, 0.3); /* Добавляет синюю границу при наведении. */
+    color: #5ca8ff; /* Меняет цвет текста при наведении. */
+  }
+
+  &:active {
+    transform: scale(0.98); /* Немного уменьшает при нажатии. */
+  }
+
+  svg {
+    flex-shrink: 0; /* Запрещает иконке уменьшаться. */
+    opacity: 0.7; /* Немного приглушает иконку. */
+  }
+
+  &:hover svg {
+    opacity: 1; /* Делает иконку ярче при наведении. */
+  }
+`;
+
+// Подсказка "Скопировано!"
+const CopiedHint = styled.span`
+  color: #4cd471; /* Задаёт зелёный цвет. */
+  font-size: 0.75rem; /* Задаёт небольшой размер. */
+  margin-left: 0.4rem; /* Немного отступает слева. */
+  animation: fadeIn 0.2s ease; /* Плавно появляется. */
+  white-space: nowrap; /* Запрещает перенос текста. */
+  flex-shrink: 0; /* Запрещает подсказке сжиматься. */
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(-5px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+`;
+
 // ===== Иконки =====
 
 function SendHorizontalIcon() {
   return (
     <svg
-      viewBox="0 0 24 24" // Определяет систему координат SVG.
-      fill="none" // Убирает заливку SVG.
-      stroke="currentColor" // Использует текущий цвет текста элемента.
-      strokeWidth="2" // Задаёт толщину линии SVG.
-      strokeLinecap="round" // Скругляет концы линий.
-      strokeLinejoin="round" // Скругляет соединения линий.
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z" /> {/* Рисует основную форму иконки отправки. */}
-      <path d="M6 12h16" /> {/* Рисует горизонтальную линию внутри иконки. */}
+      <path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z" />
+      <path d="M6 12h16" />
     </svg>
   )
 }
@@ -336,18 +382,18 @@ function SendHorizontalIcon() {
 function InfoIcon() {
   return (
     <svg
-      width="15" // Задаёт ширину SVG.
-      height="15" // Задаёт высоту SVG.
-      viewBox="0 0 24 24" // Определяет систему координат SVG.
-      fill="none" // Убирает заливку SVG.
-      stroke="currentColor" // Использует текущий цвет элемента.
-      strokeWidth="2" // Задаёт толщину линий.
-      strokeLinecap="round" // Скругляет концы линий.
-      strokeLinejoin="round" // Скругляет соединения линий.
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <circle cx="12" cy="12" r="10" /> {/* Рисует внешний круг иконки информации. */}
-      <line x1="12" y1="16" x2="12" y2="12" /> {/* Рисует вертикальную линию буквы i. */}
-      <line x1="12" y1="8" x2="12.01" y2="8" /> {/* Рисует точку буквы i. */}
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="16" x2="12" y2="12" />
+      <line x1="12" y1="8" x2="12.01" y2="8" />
     </svg>
   )
 }
@@ -355,16 +401,35 @@ function InfoIcon() {
 function CheckIcon() {
   return (
     <svg
-      width="16" // Задаёт ширину SVG.
-      height="16" // Задаёт высоту SVG.
-      viewBox="0 0 24 24" // Определяет систему координат SVG.
-      fill="none" // Убирает заливку SVG.
-      stroke="currentColor" // Использует текущий цвет элемента.
-      strokeWidth="2.5" // Задаёт толщину линий.
-      strokeLinecap="round" // Скругляет концы линий.
-      strokeLinejoin="round" // Скругляет соединения линий.
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <polyline points="20 6 9 17 4 12" /> {/* Рисует галочку. */}
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  )
+}
+
+// Иконка копирования (квадратики) — Lucide Copy
+function CopyIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
     </svg>
   )
 }
@@ -376,8 +441,34 @@ function SendMessage() {
   const [isSubmitting, setIsSubmitting] = useState(false) // Хранит состояние процесса отправки.
   const [saveMode, setSaveMode] = useState('guest') // Хранит выбранный режим сохранения: guest или web3.
   const [result, setResult] = useState(null) // Хранит результат успешной отправки.
+  const [copied, setCopied] = useState(false) // Хранит состояние "CID скопирован".
 
   const MAX_LENGTH = 1000 // Задаёт максимальное количество символов сообщения.
+
+  // Копирует CID в буфер обмена и показывает подсказку.
+  const copyToClipboard = async (text) => {
+    try {
+      // Современный API буфера обмена.
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text)
+      } else {
+        // Fallback для http://localhost и старых браузеров.
+        const textArea = document.createElement('textarea')
+        textArea.value = text
+        textArea.style.position = 'fixed'
+        textArea.style.opacity = '0'
+        document.body.appendChild(textArea)
+        textArea.select()
+        document.execCommand('copy')
+        document.body.removeChild(textArea)
+      }
+
+      setCopied(true) // Показывает подсказку "Скопировано!".
+      setTimeout(() => setCopied(false), 2000) // Скрывает подсказку через 2 секунды.
+    } catch (error) {
+      console.error('Не удалось скопировать CID:', error)
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault() // Отменяет стандартную отправку HTML-формы.
@@ -385,6 +476,7 @@ function SendMessage() {
 
     setIsSubmitting(true) // Переводит компонент в состояние отправки.
     setResult(null) // Сбрасывает предыдущий результат.
+    setCopied(false) // Сбрасывает состояние копирования.
 
     try {
       if (saveMode === 'guest') {
@@ -416,71 +508,69 @@ function SendMessage() {
   return (
     <SendContainer>
       <SendHeader>
-        <SendTitle>Оставить послание</SendTitle> {/* Отображает основной заголовок компонента. */}
+        <SendTitle>Оставить послание</SendTitle>
 
         <SendDescription>
           Ваше сообщение будет навсегда сохранено в децентрализованной сети IPFS
-        </SendDescription> {/* Отображает описание назначения компонента. */}
+        </SendDescription>
       </SendHeader>
 
       <ModeSelector>
-        <ActiveIndicator className={saveMode === 'web3' ? 'right' : ''} /> {/* Показывает визуальный индикатор текущего режима. */}
+        <ActiveIndicator className={saveMode === 'web3' ? 'right' : ''} />
 
         <ModeButton
-          type="button" // Явно запрещает этой кнопке отправлять форму.
-          className={saveMode === 'guest' ? 'active' : ''} // Добавляет active-класс при выборе guest-режима.
-          onClick={() => setSaveMode('guest')} // Переключает компонент в анонимный режим.
+          type="button"
+          className={saveMode === 'guest' ? 'active' : ''}
+          onClick={() => setSaveMode('guest')}
         >
           Продолжить анонимно
         </ModeButton>
 
         <ModeButton
-          type="button" // Явно запрещает этой кнопке отправлять форму.
-          className={saveMode === 'web3' ? 'active' : ''} // Добавляет active-класс при выборе Web3-режима.
-          onClick={() => setSaveMode('web3')} // Переключает компонент в Web3-режим.
+          type="button"
+          className={saveMode === 'web3' ? 'active' : ''}
+          onClick={() => setSaveMode('web3')}
         >
           Продолжить с
-          <img src="/MetaMask-logo-white.svg" alt="MetaMask" /> {/* Показывает логотип MetaMask. */}
+          <img src="/MetaMask-logo-white.svg" alt="MetaMask" />
         </ModeButton>
       </ModeSelector>
 
       <form onSubmit={handleSubmit}>
         <TextAreaWrapper>
           <TextArea
-            value={message} // Передаёт текущее состояние message в textarea.
-            onChange={(e) => setMessage(e.target.value)} // Обновляет message при каждом изменении текста.
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
             placeholder={
               saveMode === 'web3'
                 ? 'Введите сообщение для сохранения через MetaMask...'
                 : 'Введите ваше послание...'
-            } // Меняет placeholder в зависимости от выбранного режима.
-            maxLength={MAX_LENGTH} // Ограничивает ввод количеством символов MAX_LENGTH.
-            autoFocus // Автоматически устанавливает фокус на textarea после появления компонента.
+            }
+            maxLength={MAX_LENGTH}
+            autoFocus
           />
 
           <CharCounter isNearLimit={message.length > MAX_LENGTH * 0.9}>
             {message.length} / {MAX_LENGTH}
-          </CharCounter> {/* Показывает текущее количество введённых символов. */}
+          </CharCounter>
         </TextAreaWrapper>
 
         <ButtonContainer>
           {saveMode === 'web3' ? (
             <MetaMaskButton
-              type="submit" // Делает кнопку отправляющей HTML-форму.
-              disabled={!message.trim() || isSubmitting} // Блокирует кнопку при пустом сообщении или во время отправки.
+              type="submit"
+              disabled={!message.trim() || isSubmitting}
             >
-              <img src="/MetaMask-icon-fox.svg" alt="MetaMask" /> {/* Показывает иконку MetaMask. */}
-
-              {isSubmitting ? 'Отправка...' : 'Отправить'} {/* Меняет текст кнопки во время отправки. */}
+              <img src="/MetaMask-icon-fox.svg" alt="MetaMask" />
+              {isSubmitting ? 'Отправка...' : 'Отправить'}
             </MetaMaskButton>
           ) : (
             <SendButton
-              type="submit" // Делает кнопку отправляющей HTML-форму.
-              disabled={!message.trim() || isSubmitting} // Блокирует кнопку при пустом сообщении или во время отправки.
+              type="submit"
+              disabled={!message.trim() || isSubmitting}
             >
-              <SendHorizontalIcon /> {/* Показывает иконку отправки. */}
-
-              {isSubmitting ? 'Отправка...' : 'Отправить'} {/* Меняет текст кнопки во время отправки. */}
+              <SendHorizontalIcon />
+              {isSubmitting ? 'Отправка...' : 'Отправить'}
             </SendButton>
           )}
         </ButtonContainer>
@@ -495,7 +585,11 @@ function SendMessage() {
 
           <ResultRow>
             <span>CID:</span>
-            <code>{result.cid}</code>
+            <CopyableCode onClick={() => copyToClipboard(result.cid)}>
+              {result.cid}
+              <CopyIcon />
+            </CopyableCode>
+            {copied && <CopiedHint>Скопировано!</CopiedHint>}
           </ResultRow>
 
           <ResultRow>
@@ -517,13 +611,13 @@ function SendMessage() {
       )}
 
       <InfoBanner>
-        <InfoIcon /> {/* Показывает информационную иконку. */}
+        <InfoIcon />
 
         <span>
           {saveMode === 'web3'
             ? 'После подписания кошельком MetaMask сообщение будет загружено в сеть IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia и передан Вам.'
             : 'Сообщение будет загружено в сеть IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia и передан Вам.'}
-        </span> {/* Показывает информацию в зависимости от выбранного режима. */}
+        </span>
       </InfoBanner>
     </SendContainer>
   )
