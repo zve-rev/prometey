@@ -1,12 +1,10 @@
 import styled, { createGlobalStyle } from 'styled-components'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
-import { palette, fonts, fontImport } from './theme'
+import { palette, fonts } from './theme'
 import SendMessage from './components/SendMessage'
 import ReadMessage from './components/ReadMessage'  // ← новый импорт
 
 const GlobalStyle = createGlobalStyle`
-  ${fontImport}
-
   * {
     margin: 0;
     padding: 0;

@@ -8,7 +8,13 @@
 
 const ALGORITHM = 'AES-GCM' // Алгоритм шифрования.
 const KEY_LENGTH = 256      // Длина ключа в битах.
+const KEY_BYTE_LENGTH = KEY_LENGTH / 8 // 32 байта — ожидаемая длина сырого ключа.
 const IV_LENGTH = 12        // Длина IV (nonce) в байтах для GCM.
+
+// БЕЗОПАСНОСТЬ: строгая проверка алфавита base64url,
+// чтобы не подсовывать в atob() произвольный мусор от пользователя
+// и получать понятную ошибку вместо непредсказуемого поведения.
+const BASE64URL_PATTERN = /^[A-Za-z0-9_-]+$/
 
 // Утилита: ArrayBuffer → base64url (без символов, ломающих URL).
 function bufferToBase64Url(buffer) {
@@ -24,12 +30,28 @@ function bufferToBase64Url(buffer) {
 }
 
 // Утилита: base64url → Uint8Array.
-function base64UrlToBuffer(base64url) {
+// БЕЗОПАСНОСТЬ: валидируем формат перед декодированием и даём понятную ошибку,
+// а не позволяем atob()/дальнейшему коду падать на произвольном вводе пользователя.
+function base64UrlToBuffer(base64url, fieldName = 'значение') {
+  if (typeof base64url !== 'string' || base64url.length === 0) {
+    throw new Error(`Некорректный формат: ${fieldName} отсутствует или пусто`)
+  }
+  if (!BASE64URL_PATTERN.test(base64url)) {
+    throw new Error(`Некорректный формат: ${fieldName} содержит недопустимые символы`)
+  }
+
   const base64 = base64url
     .replace(/-/g, '+')
     .replace(/_/g, '/')
   const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4)
-  const binary = atob(padded)
+
+  let binary
+  try {
+    binary = atob(padded)
+  } catch {
+    throw new Error(`Некорректный формат: не удалось декодировать ${fieldName}`)
+  }
+
   const bytes = new Uint8Array(binary.length)
   for (let i = 0; i < binary.length; i++) {
     bytes[i] = binary.charCodeAt(i)
@@ -52,8 +74,19 @@ export async function generateKey() {
 // Шифрует текст с помощью AES-GCM.
 // Возвращает объект с зашифрованными данными и IV.
 export async function encryptText(text, keyBase64Url) {
+  if (typeof text !== 'string' || text.length === 0) {
+    throw new Error('Сообщение не может быть пустым')
+  }
+
   // 1. Импортируем ключ из base64url в CryptoKey.
-  const rawKey = base64UrlToBuffer(keyBase64Url)
+  const rawKey = base64UrlToBuffer(keyBase64Url, 'ключ')
+
+  // БЕЗОПАСНОСТЬ: ключ должен быть ровно 256 бит (32 байта).
+  // Иначе это либо повреждённый, либо подсунутый вручную "неправильный" ключ.
+  if (rawKey.byteLength !== KEY_BYTE_LENGTH) {
+    throw new Error('Некорректная длина ключа')
+  }
+
   const key = await crypto.subtle.importKey(
     'raw',
     rawKey,
@@ -85,7 +118,12 @@ export async function encryptText(text, keyBase64Url) {
 // Пригодится на странице восстановления сообщения.
 export async function decryptText(ciphertextBase64Url, ivBase64Url, keyBase64Url) {
   // 1. Импортируем ключ.
-  const rawKey = base64UrlToBuffer(keyBase64Url)
+  const rawKey = base64UrlToBuffer(keyBase64Url, 'ключ')
+
+  if (rawKey.byteLength !== KEY_BYTE_LENGTH) {
+    throw new Error('Некорректная длина ключа')
+  }
+
   const key = await crypto.subtle.importKey(
     'raw',
     rawKey,
@@ -95,10 +133,19 @@ export async function decryptText(ciphertextBase64Url, ivBase64Url, keyBase64Url
   )
 
   // 2. Готовим IV и шифртекст.
-  const iv = base64UrlToBuffer(ivBase64Url)
-  const ciphertext = base64UrlToBuffer(ciphertextBase64Url)
+  const iv = base64UrlToBuffer(ivBase64Url, 'IV')
+
+  // БЕЗОПАСНОСТЬ: некорректная длина IV — явный признак повреждённых
+  // или подделанных данных, лучше остановиться сразу с понятной ошибкой.
+  if (iv.byteLength !== IV_LENGTH) {
+    throw new Error('Некорректная длина IV — данные повреждены')
+  }
+
+  const ciphertext = base64UrlToBuffer(ciphertextBase64Url, 'шифртекст')
 
   // 3. Расшифровываем.
+  // Если ключ неверный или данные подделаны — AES-GCM бросит OperationError
+  // (это штатное поведение встроенной проверки целостности).
   const decrypted = await crypto.subtle.decrypt(
     { name: ALGORITHM, iv },
     key,
@@ -121,11 +168,29 @@ export function packEncryptedMessage({ iv, ciphertext }) {
 }
 
 // Обратная операция — распаковка JSON из IPFS.
+// БЕЗОПАСНОСТЬ: строго проверяем структуру и типы полей, не доверяя
+// произвольному JSON, полученному из внешнего источника (IPFS).
 export function unpackEncryptedMessage(jsonString) {
-  const data = JSON.parse(jsonString)
-  if (data.version !== 1 || data.algo !== 'AES-GCM-256') {
+  let data
+  try {
+    data = JSON.parse(jsonString)
+  } catch {
+    throw new Error('По этому CID хранятся не зашифрованные данные')
+  }
+
+  if (
+    !data ||
+    typeof data !== 'object' ||
+    data.version !== 1 ||
+    data.algo !== 'AES-GCM-256'
+  ) {
     throw new Error('Неподдерживаемый формат сообщения')
   }
+
+  if (typeof data.iv !== 'string' || typeof data.ciphertext !== 'string') {
+    throw new Error('Неподдерживаемый формат сообщения')
+  }
+
   return {
     iv: data.iv,
     ciphertext: data.ciphertext

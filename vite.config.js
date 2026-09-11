@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  base: './',
+  base: '/', // абсолютные пути — критично для BrowserRouter и вложенных маршрутов (/send, /read)
   server: {
     proxy: {
       '/ipfs-api': {
