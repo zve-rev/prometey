@@ -109,6 +109,19 @@ const InfoBanner = styled.div`
   }
 `;
 
+// Ссылка «Подробнее о шифровании» внутри InfoBanner.
+const InfoLink = styled.a`
+  color: #3390ff;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: #5ca8ff;
+    text-decoration: underline;
+  }
+`;
+
 // ===== Переключатель "Зашифровать" =====
 
 const EncryptToggle = styled.label`
@@ -503,7 +516,7 @@ function SendMessage() {
   const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [saveMode, setSaveMode] = useState('guest')
-  const [shouldEncrypt, setShouldEncrypt] = useState(true) // ← новая опция: шифровать или нет
+  const [shouldEncrypt, setShouldEncrypt] = useState(false)
   const [result, setResult] = useState(null)
   const [copiedField, setCopiedField] = useState(null)
 
@@ -544,16 +557,9 @@ function SendMessage() {
         if (shouldEncrypt) {
           // ===== Режим с шифрованием =====
 
-          // 1. Генерируем AES-256 ключ.
           const key = await generateKey()
-
-          // 2. Шифруем текст этим ключом.
           const { iv, ciphertext } = await encryptText(message, key)
-
-          // 3. Упаковываем в JSON.
           const packed = packEncryptedMessage({ iv, ciphertext })
-
-          // 4. Загружаем зашифрованный JSON в IPFS.
           const { cid } = await uploadToIPFS(packed, 'encrypted.json')
 
           setResult({
@@ -565,7 +571,6 @@ function SendMessage() {
         } else {
           // ===== Режим без шифрования =====
 
-          // Загружаем открытый текст в IPFS.
           const { cid } = await uploadToIPFS(message, 'message.txt')
 
           setResult({
@@ -616,10 +621,12 @@ function SendMessage() {
         <InfoIcon />
         <span>
           {saveMode === 'web3'
-            ? 'Сообщение будет загружено в IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia от вашего имени.'
+            ? shouldEncrypt
+              ? <>Сообщение будет храниться в зашифрованном виде, и Вы получите его идентификатор (CID). Любой, кому Вы предоставите CID, сможет найти и скачать это сообщение, а также сохранить его копию, но расшифровать и просмотреть содержимое можно будет только при помощи Вашего секретного ключа. Также Вам будет доступна история отправленных сообщений, подписанных ключом от Вашего кошелька. <InfoLink>Подробнее о шифровании</InfoLink></>
+              : 'Сообщение будет храниться открытом виде, и Вы получите его идентификатор (CID). Любой, кому Вы предоставите CID, сможет найти и скачать это сообщение, а также сохранить его копию. Также Вам будет доступна история отправленных сообщений, подписанных ключом от Вашего кошелька.'
             : shouldEncrypt
-              ? 'Сообщение будет зашифровано, загружено в IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia.'
-              : 'Сообщение будет загружено в IPFS в открытом виде, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia.'}
+              ? <>Сообщение будет храниться в зашифрованном виде, и Вы получите его идентификатор (CID). Найти и скачать это сообщение, а также сохранить его копию сможет любой, кому Вы предоставите CID, но расшифровать и просмотреть содержимое можно будет только при помощи Вашего секретного ключа. <InfoLink>Подробнее о шифровании</InfoLink></>
+              : 'Сообщение будет храниться открытом виде, и Вы получите его идентификатор (CID). Любой, кому Вы предоставите CID, сможет найти и скачать это сообщение, а также сохранить его копию. Чтобы получить доступ к истории отправленных Вами сообщений, перейдите в режим работы с MetaMask.'}
         </span>
       </InfoBanner>
 
@@ -638,8 +645,8 @@ function SendMessage() {
           </ToggleLabel>
           <ToggleHint>
             {shouldEncrypt
-              ? 'Текст будет зашифрован AES-256. Вы получите ключ для расшифровки.'
-              : 'Текст будет виден всем, у кого есть CID. Ключ не потребуется.'}
+              ? 'Текст будет зашифрован. Вы получите секретный ключ после отправки.'
+              : 'Текст будет храниться в открытом виде.'}
           </ToggleHint>
         </ToggleContent>
       </EncryptToggle>
