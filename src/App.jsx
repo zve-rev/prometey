@@ -2,7 +2,7 @@ import styled, { createGlobalStyle } from 'styled-components'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
 import { palette, fonts } from './theme'
 import SendMessage from './components/SendMessage'
-import ReadMessage from './components/ReadMessage'  // ← новый импорт
+import DecryptMessage from './components/DecryptMessage'  // ← переименован
 
 const GlobalStyle = createGlobalStyle`
   * {
@@ -73,7 +73,7 @@ const Header = styled.header`
   z-index: 100;
   display: flex;
   align-items: center;
-  justify-content: space-between;  /* ← чтобы логотип слева, ссылки справа */
+  justify-content: space-between;
   gap: 1.5rem;
   padding: 0.85rem 2rem;
   background-color: rgba(14, 21, 27, 0.78);
@@ -251,11 +251,6 @@ function App() {
               </LogoMark>
               <LogoText>Prometey</LogoText>
             </LogoLink>
-
-            <Nav>
-              <NavLink to="/send">Отправить</NavLink>
-              <NavLink to="/read">Восстановить</NavLink>
-            </Nav>
           </Header>
 
           <Routes>
@@ -272,7 +267,7 @@ function App() {
                       Отправить послание
                     </CTAButton>
 
-                    <SecondaryButton to="/read">
+                    <SecondaryButton to="/decrypt">
                       <KeyIcon />
                       Восстановить
                     </SecondaryButton>
@@ -291,10 +286,10 @@ function App() {
             />
 
             <Route
-              path="/read"
+              path="/decrypt"
               element={
                 <MainContent>
-                  <ReadMessage />
+                  <DecryptMessage />
                 </MainContent>
               }
             />

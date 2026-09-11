@@ -83,7 +83,7 @@ const ActiveIndicator = styled.div`
 `;
 
 const InfoBanner = styled.div`
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
   padding: 0.9rem;
   background: rgba(51, 144, 255, 0.05);
   border: 1px solid rgba(51, 144, 255, 0.15);
@@ -107,6 +107,78 @@ const InfoBanner = styled.div`
     width: 15px;
     height: 15px;
   }
+`;
+
+// ===== Переключатель "Зашифровать" =====
+
+const EncryptToggle = styled.label`
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+  padding: 0.7rem 0.9rem;
+  background: ${props => props.checked ? 'rgba(76, 212, 113, 0.08)' : 'rgba(14, 21, 27, 0.5)'};
+  border: 1px solid ${props => props.checked ? 'rgba(76, 212, 113, 0.3)' : 'rgba(255, 255, 255, 0.08)'};
+  border-radius: 11px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+  user-select: none;
+
+  &:hover {
+    border-color: ${props => props.checked ? 'rgba(76, 212, 113, 0.5)' : 'rgba(255, 255, 255, 0.15)'};
+  }
+`;
+
+const ToggleSwitch = styled.div`
+  position: relative;
+  width: 36px;
+  height: 20px;
+  background: ${props => props.checked ? '#4cd471' : 'rgba(255, 255, 255, 0.15)'};
+  border-radius: 10px;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: ${props => props.checked ? '18px' : '2px'};
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: left 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+`;
+
+const ToggleContent = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+`;
+
+const ToggleLabel = styled.div`
+  font-size: 0.85rem;
+  color: ${props => props.checked ? '#4cd471' : '#e9eef4'};
+  font-weight: 500;
+  transition: color 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+`;
+
+const ToggleHint = styled.div`
+  font-size: 0.75rem;
+  color: #8d9aa7;
+  line-height: 1.3;
 `;
 
 const TextAreaWrapper = styled.div`
@@ -344,7 +416,7 @@ const WarningText = styled.div`
   padding-top: 0.5rem;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
   font-size: 0.75rem;
-  color: #e74c3c;
+  color: ${props => props.tone === 'danger' ? '#e74c3c' : '#8d9aa7'};
   line-height: 1.4;
   display: flex;
   align-items: flex-start;
@@ -407,12 +479,31 @@ function AlertIcon() {
   )
 }
 
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  )
+}
+
+function UnlockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+    </svg>
+  )
+}
+
 // ===== Компонент =====
 
 function SendMessage() {
   const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [saveMode, setSaveMode] = useState('guest')
+  const [shouldEncrypt, setShouldEncrypt] = useState(true) // ← новая опция: шифровать или нет
   const [result, setResult] = useState(null)
   const [copiedField, setCopiedField] = useState(null)
 
@@ -450,26 +541,39 @@ function SendMessage() {
 
     try {
       if (saveMode === 'guest') {
-        // 1. Генерируем AES-256 ключ.
-        const key = await generateKey()
+        if (shouldEncrypt) {
+          // ===== Режим с шифрованием =====
 
-        // 2. Шифруем текст этим ключом.
-        const { iv, ciphertext } = await encryptText(message, key)
+          // 1. Генерируем AES-256 ключ.
+          const key = await generateKey()
 
-        // 3. Упаковываем в JSON для хранения в IPFS.
-        const packed = packEncryptedMessage({ iv, ciphertext })
+          // 2. Шифруем текст этим ключом.
+          const { iv, ciphertext } = await encryptText(message, key)
 
-        // 4. Загружаем зашифрованный JSON в IPFS.
-        const { cid } = await uploadToIPFS(packed, 'encrypted.json')
+          // 3. Упаковываем в JSON.
+          const packed = packEncryptedMessage({ iv, ciphertext })
 
-        console.log('Зашифровано и загружено:', { cid })
+          // 4. Загружаем зашифрованный JSON в IPFS.
+          const { cid } = await uploadToIPFS(packed, 'encrypted.json')
 
-        // 5. Показываем пользователю CID и КЛЮЧ.
-        setResult({
-          cid,
-          key,
-          mode: 'guest'
-        })
+          setResult({
+            cid,
+            key,
+            encrypted: true,
+            mode: 'guest'
+          })
+        } else {
+          // ===== Режим без шифрования =====
+
+          // Загружаем открытый текст в IPFS.
+          const { cid } = await uploadToIPFS(message, 'message.txt')
+
+          setResult({
+            cid,
+            encrypted: false,
+            mode: 'guest'
+          })
+        }
 
         setMessage('')
       } else {
@@ -495,7 +599,7 @@ function SendMessage() {
           className={saveMode === 'guest' ? 'active' : ''}
           onClick={() => setSaveMode('guest')}
         >
-          Продолжить анонимно
+          Гостевой режим
         </ModeButton>
 
         <ModeButton
@@ -512,10 +616,33 @@ function SendMessage() {
         <InfoIcon />
         <span>
           {saveMode === 'web3'
-            ? 'Сообщение будет зашифровано, загружено в IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia от вашего имени.'
-            : 'Сообщение будет зашифровано, загружено в IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia.'}
+            ? 'Сообщение будет загружено в IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia от вашего имени.'
+            : shouldEncrypt
+              ? 'Сообщение будет зашифровано, загружено в IPFS, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia.'
+              : 'Сообщение будет загружено в IPFS в открытом виде, а его идентификатор (CID) записан в блокчейн Ethereum Sepolia.'}
         </span>
       </InfoBanner>
+
+      <EncryptToggle checked={shouldEncrypt}>
+        <input
+          type="checkbox"
+          checked={shouldEncrypt}
+          onChange={(e) => setShouldEncrypt(e.target.checked)}
+          style={{ display: 'none' }}
+        />
+        <ToggleSwitch checked={shouldEncrypt} />
+        <ToggleContent>
+          <ToggleLabel checked={shouldEncrypt}>
+            {shouldEncrypt ? <LockIcon /> : <UnlockIcon />}
+            {shouldEncrypt ? 'Зашифровать сообщение' : 'Без шифрования'}
+          </ToggleLabel>
+          <ToggleHint>
+            {shouldEncrypt
+              ? 'Текст будет зашифрован AES-256. Вы получите ключ для расшифровки.'
+              : 'Текст будет виден всем, у кого есть CID. Ключ не потребуется.'}
+          </ToggleHint>
+        </ToggleContent>
+      </EncryptToggle>
 
       <form onSubmit={handleSubmit}>
         <TextAreaWrapper>
@@ -555,7 +682,7 @@ function SendMessage() {
         <ResultBox>
           <ResultTitle>
             <CircleCheckIcon />
-            Успешно зашифровано и сохранено
+            {result.encrypted ? 'Успешно зашифровано и сохранено' : 'Успешно сохранено'}
           </ResultTitle>
 
           <ResultRow>
@@ -567,14 +694,16 @@ function SendMessage() {
             {copiedField === 'cid' && <CopiedHint>Скопировано!</CopiedHint>}
           </ResultRow>
 
-          <ResultRow>
-            <span>Ключ:</span>
-            <CopyableCode onClick={() => copyToClipboard(result.key, 'key')}>
-              {result.key}
-              <CopyIcon />
-            </CopyableCode>
-            {copiedField === 'key' && <CopiedHint>Скопировано!</CopiedHint>}
-          </ResultRow>
+          {result.encrypted && (
+            <ResultRow>
+              <span>Ключ:</span>
+              <CopyableCode onClick={() => copyToClipboard(result.key, 'key')}>
+                {result.key}
+                <CopyIcon />
+              </CopyableCode>
+              {copiedField === 'key' && <CopiedHint>Скопировано!</CopiedHint>}
+            </ResultRow>
+          )}
 
           <ResultRow>
             <span>Ссылка:</span>
@@ -583,14 +712,21 @@ function SendMessage() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Открыть локально (зашифрованный JSON)
+              {result.encrypted ? 'Открыть локально (зашифрованный JSON)' : 'Открыть локально (открытый текст)'}
             </a>
           </ResultRow>
 
-          <WarningText>
-            <AlertIcon />
-            Сохраните ключ отдельно от CID. Без него расшифровать сообщение невозможно.
-          </WarningText>
+          {result.encrypted ? (
+            <WarningText tone="danger">
+              <AlertIcon />
+              Сохраните ключ отдельно от CID. Без него расшифровать сообщение невозможно.
+            </WarningText>
+          ) : (
+            <WarningText tone="muted">
+              <AlertIcon />
+              Сообщение сохранено без шифрования. Любой, у кого есть CID, сможет его прочитать.
+            </WarningText>
+          )}
         </ResultBox>
       )}
     </SendContainer>

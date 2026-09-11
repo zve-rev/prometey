@@ -146,8 +146,6 @@ const ResetButton = styled(BaseButton)`
   }
 `;
 
-// ===== Стили для результата =====
-
 const MessageBox = styled.div`
   margin-top: 1.25rem;
   padding: 1rem;
@@ -284,7 +282,7 @@ function InfoIcon() {
 
 // ===== Компонент =====
 
-function ReadMessage() {
+function DecryptMessage() {
   const [cid, setCid] = useState('')
   const [key, setKey] = useState('')
   const [isDecrypting, setIsDecrypting] = useState(false)
@@ -315,7 +313,6 @@ function ReadMessage() {
     } catch (err) {
       console.error('Ошибка расшифровки:', err)
 
-      // Разные сообщения для разных типов ошибок.
       let errorMessage = 'Не удалось расшифровать сообщение.'
 
       if (err.message?.includes('fetch') || err.message?.includes('Failed to fetch')) {
@@ -417,4 +414,4 @@ function ReadMessage() {
   )
 }
 
-export default ReadMessage
+export default DecryptMessage
