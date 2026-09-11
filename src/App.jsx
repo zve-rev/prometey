@@ -22,7 +22,7 @@ const GlobalStyle = createGlobalStyle`
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "tnum" 1;
-    background-color: #0e151b;
+    background-color: #09090b;
     overflow-x: hidden;
   }
 
@@ -39,7 +39,7 @@ const GlobalStyle = createGlobalStyle`
   }
 
   ::-webkit-scrollbar-track {
-    background: #0e151b;
+    background: #09090b;
   }
 
   ::-webkit-scrollbar-thumb {
@@ -52,19 +52,109 @@ const GlobalStyle = createGlobalStyle`
   }
 `;
 
+// ===== Паттерн radar на фоне =====
+
+const PatternLayer = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  .radar-pattern {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: #09090b;
+
+    background-image: linear-gradient(
+        rgba(139, 92, 246, 0.1) 0.1em,
+        transparent 0.1em
+      ),
+      linear-gradient(90deg, rgba(139, 92, 246, 0.1) 0.1em, transparent 0.1em);
+    background-size: 3em 3em;
+    overflow: hidden;
+  }
+
+  .radar-pattern::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 150vw;
+    height: 150vh;
+    transform: translate(-50%, -50%);
+    background: repeating-radial-gradient(
+      circle,
+      transparent 0,
+      transparent 2.9em,
+      rgba(139, 92, 246, 0.2) 3em
+    );
+    z-index: 1;
+  }
+
+  .radar-pattern::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40em;
+    height: 40em;
+    margin-top: -20em;
+    margin-left: -20em;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      transparent 75%,
+      rgba(139, 92, 246, 0.5) 100%
+    );
+    animation: radar-spin 4s linear infinite;
+    z-index: 2;
+  }
+
+  .radar-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1em;
+    height: 1em;
+    transform: translate(-50%, -50%);
+    background-color: #a78bfa;
+    border-radius: 50%;
+    z-index: 3;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes radar-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      box-shadow: 0 0 0.8em 0.2em rgba(139, 92, 246, 0.6);
+    }
+    50% {
+      box-shadow: 0 0 2em 0.5em rgba(139, 92, 246, 1);
+    }
+  }
+`;
+
+// ===== Обёртка приложения =====
+
 const AppWrapper = styled.div`
   min-height: 100vh;
   position: relative;
-  background-color: #0e151b;
+  background-color: #09090b;
   color: #e9eef4;
-  background-image: 
-    linear-gradient(rgba(14, 21, 27, 0.7), rgba(14, 21, 27, 0.8)),
-    url('/hero.webp');
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 `;
 
 const Header = styled.header`
@@ -75,8 +165,8 @@ const Header = styled.header`
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  padding: 0.85rem 2rem;
-  background-color: rgba(14, 21, 27, 0.78);
+  padding: 0.4rem 2rem;
+  background-color: rgba(9, 9, 11, 0.78);
   border-bottom: 1px solid hsla(0, 0%, 100%, 0.06);
   backdrop-filter: blur(10px);
 `;
@@ -84,24 +174,26 @@ const Header = styled.header`
 const LogoLink = styled(Link)`
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.75rem;
   text-decoration: none;
   color: inherit;
   flex-shrink: 0;
+  margin-left: 0.5rem;
 
   &:hover {
     text-decoration: none;
   }
 `;
 
-const LogoMark = styled.svg`
-  width: 22px;
-  height: 22px;
+const LogoMark = styled.img`
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
+  object-fit: contain;
 `;
 
 const LogoText = styled.span`
-  font-size: 1rem;
+  font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -219,6 +311,8 @@ const SecondaryButton = styled(Link)`
   }
 `;
 
+// ===== Иконки =====
+
 function PenLineIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -228,7 +322,6 @@ function PenLineIcon() {
   )
 }
 
-// Lucide KeyRound — ключ в круглом стиле.
 function KeyRoundIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -244,12 +337,15 @@ function App() {
       <GlobalStyle />
       <BrowserRouter>
         <AppWrapper>
+          <PatternLayer aria-hidden="true">
+            <div className="radar-pattern">
+              <div className="radar-center" />
+            </div>
+          </PatternLayer>
+
           <Header>
             <LogoLink to="/">
-              <LogoMark viewBox="0 0 24 24" fill="none">
-                <path d="M12 2L21 8.5L12 22L3 8.5L12 2Z" fill="#4aa3ff" />
-              </LogoMark>
-              <LogoText>Prometey</LogoText>
+              <LogoMark src="/spartan_helmet_logo.svg" alt="Prometey" />
             </LogoLink>
           </Header>
 
@@ -259,7 +355,7 @@ function App() {
               element={
                 <MainContent>
                   <Title>Prometey</Title>
-                  <Subtitle>Дорога к децентрализованному интернету</Subtitle>
+                  <Subtitle>На страже вашей безопасности.</Subtitle>
 
                   <ButtonRow>
                     <CTAButton to="/send">
