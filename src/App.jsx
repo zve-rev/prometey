@@ -2,7 +2,7 @@ import styled, { createGlobalStyle } from 'styled-components'
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
 import { palette, fonts } from './theme'
 import SendMessage from './components/SendMessage'
-import DecryptMessage from './components/DecryptMessage'  // ← переименован
+import DecryptMessage from './components/DecryptMessage'
 
 const GlobalStyle = createGlobalStyle`
   * {
@@ -228,12 +228,12 @@ function PenLineIcon() {
   )
 }
 
-function KeyIcon() {
+// Lucide KeyRound — ключ в круглом стиле.
+function KeyRoundIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="7.5" cy="15.5" r="5.5" />
-      <path d="m21 2-9.6 9.6" />
-      <path d="m15.5 7.5 3 3L22 7l-3-3" />
+      <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+      <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
     </svg>
   )
 }
@@ -264,12 +264,12 @@ function App() {
                   <ButtonRow>
                     <CTAButton to="/send">
                       <PenLineIcon />
-                      Отправить послание
+                      Отправить сообщение
                     </CTAButton>
 
                     <SecondaryButton to="/decrypt">
-                      <KeyIcon />
-                      Восстановить
+                      <KeyRoundIcon />
+                      Расшифровать
                     </SecondaryButton>
                   </ButtonRow>
                 </MainContent>
