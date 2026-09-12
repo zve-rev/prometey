@@ -18,9 +18,6 @@ const SendContainer = styled.div`
   text-align: left;
   position: relative;
   overflow: hidden;
-  /* Якорим верх блока: если родитель — flex-контейнер с
-     align-items: center, это не даст карточке "переезжать"
-     вверх при увеличении высоты — рост будет только вниз. */
   align-self: flex-start;
 `;
 
@@ -113,7 +110,6 @@ const InfoBanner = styled.div`
   }
 `;
 
-// Ссылка «Подробнее о шифровании» внутри InfoBanner.
 const InfoLink = styled.a`
   color: #3390ff;
   text-decoration: none;
@@ -553,8 +549,6 @@ function SendMessage() {
     try {
       if (saveMode === 'guest') {
         if (shouldEncrypt) {
-          // ===== Режим с шифрованием =====
-
           const key = await generateKey()
           const { iv, ciphertext } = await encryptText(message, key)
           const packed = packEncryptedMessage({ iv, ciphertext })
@@ -567,8 +561,6 @@ function SendMessage() {
             mode: 'guest'
           })
         } else {
-          // ===== Режим без шифрования =====
-
           const { cid } = await uploadToIPFS(message, 'message.txt')
 
           setResult({
@@ -580,7 +572,6 @@ function SendMessage() {
 
         setMessage('')
       } else {
-        // Web3 режим — пока заглушка.
         await new Promise(resolve => setTimeout(resolve, 1000))
         alert('Здесь будет интеграция с MetaMask')
       }
