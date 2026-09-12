@@ -145,7 +145,12 @@ const MainContent = styled.main`
   flex: 1; /* Main занимает всё оставшееся вертикальное пространство. */
   display: flex; /* Используем flex-контейнер. */
   flex-direction: column; /* Располагаем элементы вертикально. */
-  justify-content: center; /* Центрируем содержимое по вертикали. */
+  /* На главной странице контент центрируем по вертикали (justify-content: center).
+     На страницах с динамически меняющейся высотой (отправка/расшифровка)
+     передаём проп $top — тогда контент прижимается к верху, и рост высоты
+     карточки (например, при переключении шифрования) идёт только вниз,
+     без "скачка" верхних элементов при перецентровке. */
+  justify-content: ${props => props.$top ? 'flex-start' : 'center'};
   align-items: center; /* Центрируем содержимое по горизонтали. */
   text-align: center; /* Центрируем текст. */
   max-width: 700px; /* Ограничиваем максимальную ширину контента. */
@@ -316,7 +321,7 @@ function App() {
             <Route
               path="/send"
               element={
-                <MainContent>
+                <MainContent $top>
                   <SendMessage />
                 </MainContent>
               }
@@ -325,7 +330,7 @@ function App() {
             <Route
               path="/decrypt"
               element={
-                <MainContent>
+                <MainContent $top>
                   <DecryptMessage />
                 </MainContent>
               }

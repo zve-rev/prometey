@@ -18,6 +18,10 @@ const SendContainer = styled.div`
   text-align: left;
   position: relative;
   overflow: hidden;
+  /* Якорим верх блока: если родитель — flex-контейнер с
+     align-items: center, это не даст карточке "переезжать"
+     вверх при увеличении высоты — рост будет только вниз. */
+  align-self: flex-start;
 `;
 
 const ModeSelector = styled.div`
