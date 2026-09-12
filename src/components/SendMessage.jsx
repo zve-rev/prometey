@@ -3,6 +3,7 @@ import styled from 'styled-components'
 import { fonts } from '../theme'
 import { uploadToIPFS } from '../services/ipfs'
 import { generateKey, encryptText, packEncryptedMessage } from '../services/crypto'
+import { useMetaMask } from '../hooks/useMetaMask'
 
 // ===== Основные стили =====
 
@@ -120,6 +121,90 @@ const InfoLink = styled.a`
     color: #5ca8ff;
     text-decoration: underline;
   }
+`;
+
+// ===== Кнопка подключения кошелька =====
+
+const WalletRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  min-height: 42px;
+`;
+
+const WalletButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.2rem;
+  border: none;
+  border-radius: 9px;
+  color: #ffffff;
+  font-family: ${fonts.sans};
+  font-size: 0.85rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  background-color: ${props => props.connected
+    ? '#2ecc71'
+    : 'rgba(196, 101, 20, 0.92)'};
+
+  &:hover {
+    background-color: ${props => props.connected
+      ? '#2ecc71'
+      : 'rgba(179, 90, 18, 0.92)'};
+  }
+
+  &:disabled {
+    cursor: ${props => props.connected ? 'default' : 'not-allowed'};
+    background-color: ${props => props.connected
+      ? 'rgba(46, 204, 113, 0.4)'
+      : 'rgba(196, 101, 20, 0.3)'};
+
+    &:hover {
+      background-color: ${props => props.connected
+        ? 'rgba(46, 204, 113, 0.4)'
+        : 'rgba(196, 101, 20, 0.3)'};
+    }
+  }
+
+  img {
+    width: 16px;
+    height: 16px;
+  }
+`;
+
+const DisconnectButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  padding: 0.75rem 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  background-color: transparent;
+  color: #e9eef4;
+  font-family: ${fonts.sans};
+  font-size: 0.85rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+`;
+
+const WalletWarning = styled.div`
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.9rem;
+  background: rgba(231, 76, 60, 0.08);
+  border: 1px solid rgba(231, 76, 60, 0.25);
+  border-radius: 9px;
+  font-size: 0.8rem;
+  color: #e74c3c;
+  line-height: 1.4;
 `;
 
 // ===== Переключатель "Зашифровать" =====
@@ -514,6 +599,16 @@ function SendMessage() {
   const [result, setResult] = useState(null)
   const [copiedField, setCopiedField] = useState(null)
 
+  const {
+    account,
+    isConnected,
+    isConnecting,
+    error: walletError,
+    isSepolia,
+    connect,
+    disconnect
+  } = useMetaMask()
+
   const MAX_LENGTH = 1000
 
   const copyToClipboard = async (text, field) => {
@@ -541,6 +636,17 @@ function SendMessage() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!message.trim()) return
+
+    if (saveMode === 'web3') {
+      if (!isConnected) {
+        alert('Сначала подключите MetaMask')
+        return
+      }
+      if (!isSepolia) {
+        alert('Переключитесь на сеть Sepolia в MetaMask')
+        return
+      }
+    }
 
     setIsSubmitting(true)
     setResult(null)
@@ -573,7 +679,7 @@ function SendMessage() {
         setMessage('')
       } else {
         await new Promise(resolve => setTimeout(resolve, 1000))
-        alert('Здесь будет интеграция с MetaMask')
+        alert('Кошелёк подключен. Здесь будет запись CID в блокчейн Sepolia.')
       }
     } catch (error) {
       console.error('Ошибка отправки:', error)
@@ -627,13 +733,41 @@ function SendMessage() {
         <span>
           {saveMode === 'web3'
             ? shouldEncrypt
-              ? <>Сообщение будет храниться в зашифрованном виде. По завершении отправки Вы получите CID (идентификатор сообщения) и ключ шифрования. Любой, кому Вы передадите CID, сможет найти это сообщение, скачать его и сохранить копию. Однако расшифровать и прочитать содержимое сможет лишь тот, у кого есть ключ шифрования. Также Вам будет доступна история отправленных сообщений, подписанных ключом от Вашего кошелька. <InfoLink>Подробнее о шифровании</InfoLink></>
-              : 'Сообщение будет храниться в открытом виде, без шифрования. По завершении отправки Вы получите CID (идентификатор сообщения). Любой, кому Вы передадите CID, сможет найти это сообщение, скачать его и сохранить копию. Также Вам будет доступна история отправленных сообщений, подписанных ключом от Вашего кошелька.'
+              ? <>Сообщение будет храниться в зашифрованном виде. По завершении отправки Вы получите CID (идентификатор сообщения) и ключ шифрования. Любой, кому Вы передадите CID, сможет найти это сообщение, скачать его и сохранить копию. Однако расшифровать и прочитать содержимое сможет лишь тот, у кого есть ключ шифрования. Также Вам будет доступна история отправленных сообщений, подписанных ключом от Вашего кошелька. <InfoLink>Подробнее о шифровании</InfoLink> и <InfoLink>Как подключить MetaMask</InfoLink></>
+              : <>Сообщение будет храниться в открытом виде, без шифрования. По завершении отправки Вы получите CID (идентификатор сообщения). Любой, кому Вы передадите CID, сможет найти это сообщение, скачать его и сохранить копию. Также Вам будет доступна история отправленных сообщений, подписанных ключом от Вашего кошелька. <InfoLink>Как подключить MetaMask</InfoLink></>
             : shouldEncrypt
               ? <>Сообщение будет храниться в зашифрованном виде. По завершении отправки Вы получите CID (идентификатор сообщения) и ключ шифрования. Любой, кому Вы передадите CID, сможет найти это сообщение, скачать его и сохранить копию. Однако расшифровать и прочитать содержимое сможет лишь тот, у кого есть ключ шифрования. Чтобы получить доступ к истории отправленных Вами сообщений, перейдите в режим работы с кошельком MetaMask. <InfoLink>Подробнее о шифровании</InfoLink></>
               : 'Сообщение будет храниться в открытом виде, без шифрования. По завершении отправки Вы получите CID (идентификатор сообщения). Любой, кому Вы передадите CID, сможет найти это сообщение, скачать его и сохранить копию. Чтобы получить доступ к истории отправленных Вами сообщений, перейдите в режим работы с кошельком MetaMask.'}
         </span>
       </InfoBanner>
+
+      {saveMode === 'web3' && (
+        <>
+          <WalletRow>
+            {isConnected ? (
+              <>
+                <WalletButton connected disabled>
+                  <img src="/MetaMask-icon-fox.svg" alt="MetaMask" />
+                  MetaMask подключен
+                </WalletButton>
+                <DisconnectButton onClick={disconnect}>
+                  Отключить
+                </DisconnectButton>
+              </>
+            ) : (
+              <WalletButton
+                onClick={connect}
+                disabled={isConnecting}
+              >
+                <img src="/MetaMask-icon-fox.svg" alt="MetaMask" />
+                {isConnecting ? 'Подключение...' : 'Подключить MetaMask'}
+              </WalletButton>
+            )}
+          </WalletRow>
+
+          {walletError && <WalletWarning>{walletError}</WalletWarning>}
+        </>
+      )}
 
       <form onSubmit={handleSubmit}>
         <TextAreaWrapper>
@@ -656,7 +790,10 @@ function SendMessage() {
 
         <ButtonContainer>
           {saveMode === 'web3' ? (
-            <MetaMaskButton type="submit" disabled={!message.trim() || isSubmitting}>
+            <MetaMaskButton
+              type="submit"
+              disabled={!message.trim() || isSubmitting || !isConnected || !isSepolia}
+            >
               <img src="/MetaMask-icon-fox.svg" alt="MetaMask" />
               {isSubmitting ? 'Отправка...' : 'Отправить'}
             </MetaMaskButton>
