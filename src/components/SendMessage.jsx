@@ -176,26 +176,6 @@ const WalletButton = styled.button`
   }
 `;
 
-const DisconnectButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  padding: 0.75rem 1.2rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 9px;
-  background-color: transparent;
-  color: #e9eef4;
-  font-family: ${fonts.sans};
-  font-size: 0.85rem;
-  font-weight: 400;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-
-  &:hover {
-    background-color: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.25);
-  }
-`;
-
 const WalletWarning = styled.div`
   margin-bottom: 1rem;
   padding: 0.6rem 0.9rem;
@@ -582,8 +562,7 @@ function SendMessage() {
     isConnecting,
     error: walletError,
     isSepolia,
-    connect,
-    disconnect
+    connect
   } = useMetaMask()
 
   const MAX_LENGTH = 1000
@@ -720,25 +699,18 @@ function SendMessage() {
       {saveMode === 'web3' && (
         <>
           <WalletRow>
-            {isConnected ? (
-              <>
-                <WalletButton connected disabled>
-                  <img src="/MetaMask-icon-fox.svg" alt="MetaMask" />
-                  MetaMask подключен
-                </WalletButton>
-                <DisconnectButton onClick={disconnect}>
-                  Отключить
-                </DisconnectButton>
-              </>
-            ) : (
-              <WalletButton
-                onClick={connect}
-                disabled={isConnecting}
-              >
-                <img src="/MetaMask-icon-fox.svg" alt="MetaMask" />
-                {isConnecting ? 'Подключение...' : 'Подключить MetaMask'}
-              </WalletButton>
-            )}
+            <WalletButton
+              connected={isConnected}
+              onClick={isConnected ? undefined : connect}
+              disabled={isConnected || isConnecting}
+            >
+              <img src="/MetaMask-icon-fox.svg" alt="MetaMask" />
+              {isConnecting
+                ? 'Подключение...'
+                : isConnected
+                  ? 'MetaMask подключен'
+                  : 'Подключить MetaMask'}
+            </WalletButton>
           </WalletRow>
 
           {walletError && <WalletWarning>{walletError}</WalletWarning>}
