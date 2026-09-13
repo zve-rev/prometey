@@ -228,29 +228,6 @@ const EncryptToggle = styled.label`
   }
 `;
 
-const ToggleSwitch = styled.div`
-  position: relative;
-  width: 36px;
-  height: 20px;
-  background: ${props => props.checked ? '#4cd471' : 'rgba(255, 255, 255, 0.15)'};
-  border-radius: 10px;
-  transition: background 0.2s ease;
-  flex-shrink: 0;
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 2px;
-    left: ${props => props.checked ? '18px' : '2px'};
-    width: 16px;
-    height: 16px;
-    background: #ffffff;
-    border-radius: 50%;
-    transition: left 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  }
-`;
-
 const ToggleContent = styled.div`
   display: flex;
   flex-direction: column;
@@ -719,7 +696,6 @@ function SendMessage() {
           onChange={(e) => setShouldEncrypt(e.target.checked)}
           style={{ display: 'none' }}
         />
-        <ToggleSwitch checked={shouldEncrypt} />
         <ToggleContent>
           <ToggleLabel checked={shouldEncrypt}>
             {shouldEncrypt ? <LockIcon /> : <UnlockIcon />}
