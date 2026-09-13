@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "ethers": "^6.17.0",
-    "ipfs-http-client": "^60.0.1",
+    "kubo-rpc-client": "^7.1.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.3",
@@ -26,6 +26,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.4",
     "globals": "^17.11.0",
-    "vite": "^8.2.2"
+    "vite": "^8.2.2",
+    "vite-plugin-sri4": "^5.1.1"
   }
 }
