@@ -16,5 +16,14 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/ipfs-api/, '')
       }
     }
+  },
+  preview: {                        // ← добавьте это
+    proxy: {
+      '/ipfs-api': {
+        target: 'http://127.0.0.1:5001',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/ipfs-api/, '')
+      }
+    }
   }
 })
