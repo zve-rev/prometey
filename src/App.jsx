@@ -1,9 +1,10 @@
-import styled, { createGlobalStyle } from 'styled-components' // Импортируем styled-components для создания styled-компонентов и глобальных стилей.
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom' // Импортируем компоненты React Router для маршрутизации.
-import { palette, fonts } from './theme' // Импортируем цветовую палитру и шрифты из theme.
-import SendMessage from './components/SendMessage' // Импортируем компонент отправки сообщения.
-import DecryptMessage from './components/DecryptMessage' // Импортируем компонент расшифровки сообщения.
-import AuroraBackground from './components/AuroraBackground'
+import styled, { createGlobalStyle } from 'styled-components'
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
+import { palette, fonts } from './theme'
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext'
+import { translations } from './i18n/translations'
+import SendMessage from './components/SendMessage'
+import DecryptMessage from './components/DecryptMessage'
 
 const GlobalStyle = createGlobalStyle`
   * {
@@ -64,231 +65,326 @@ const GlobalStyle = createGlobalStyle`
 `;
 
 const AppWrapper = styled.div`
-  min-height: 100vh; /* Минимальная высота приложения равна высоте viewport. */
-  position: relative; /* Создаём систему позиционирования для дочерних элементов. */
-  background-color: #000; /* Устанавливаем чёрный фон приложения. */
-  color: #e9eef4; /* Устанавливаем основной цвет текста. */
-  display: flex; /* Используем flex-контейнер. */
-  flex-direction: column; /* Располагаем элементы приложения вертикально. */
+  min-height: 100vh;
+  position: relative;
+  background-color: #000;
+  color: #e9eef4;
+  display: flex;
+  flex-direction: column;
 `;
 
 const Header = styled.header`
-  position: sticky; /* Header остаётся закреплённым при прокрутке. */
-  top: 0; /* Закрепляем Header у верхней границы viewport. */
-  z-index: 100; /* Header располагается поверх основного контента. */
-  display: flex; /* Используем flex-контейнер. */
-  align-items: center; /* Выравниваем содержимое Header по вертикали. */
-  padding: 0.4rem 0; /* Добавляем вертикальные отступы. */
-  background-color: rgba(0, 0, 0, 0.78); /* Задаём полупрозрачный чёрный фон. */
-  border-bottom: 1px solid hsla(0, 0%, 100%, 0.06); /* Добавляем нижнюю границу. */
-  backdrop-filter: blur(10px); /* Размываем фон позади Header. */
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  padding: 0.4rem 0;
+  background-color: rgba(0, 0, 0, 0.78);
+  border-bottom: 1px solid hsla(0, 0%, 100%, 0.06);
+  backdrop-filter: blur(10px);
 `;
 
 const HeaderInner = styled.div`
-  position: relative; /* Создаём систему координат для абсолютного позиционирования логотипа. */
-  width: 100%; /* Контейнер занимает всю доступную ширину. */
-  max-width: 700px; /* Ширина совпадает с MainContent. */
-  height: 48px; /* Фиксируем высоту внутренней области Header. */
-  margin: 0 auto; /* Центрируем контейнер относительно viewport. */
-  padding: 0 1.5rem; /* Используем те же горизонтальные отступы, что и MainContent. */
+  position: relative;
+  width: 100%;
+  max-width: 700px;
+  height: 48px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
 `;
 
 const LogoLink = styled(Link)`
-  position: absolute; /* Позволяем точно задать положение логотипа. */
-  left: -170px; /* Устанавливаем центр логотипа в нужную точку между левым краем и кнопкой. */
-  top: 50%; /* Размещаем логотип по вертикальному центру HeaderInner. */
-  transform: translate(-50%, -50%); /* Центрируем логотип относительно заданной координаты. */
-  display: flex; /* Используем flex для содержимого логотипа. */
-  align-items: center; /* Выравниваем содержимое логотипа по вертикали. */
-  gap: 0.75rem; /* Задаём расстояние между элементами логотипа. */
-  text-decoration: none; /* Убираем подчёркивание ссылки. */
-  color: inherit; /* Наследуем цвет от родительского элемента. */
-  flex-shrink: 0; /* Запрещаем сжатие логотипа. */
+  position: absolute;
+  left: -170px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: inherit;
+  flex-shrink: 0;
 
   &:hover {
-    text-decoration: none; /* Не добавляем подчёркивание при наведении. */
+    text-decoration: none;
   }
 `;
 
 const LogoMark = styled.img`
-  width: 40px; /* Задаём ширину изображения логотипа. */
-  height: 40px; /* Задаём высоту изображения логотипа. */
-  flex-shrink: 0; /* Запрещаем сжатие изображения. */
-  object-fit: contain; /* Сохраняем пропорции SVG. */
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  object-fit: contain;
 `;
 
 const LogoText = styled.span`
-  font-size: 1.25rem; /* Задаём размер текста логотипа. */
-  font-weight: 600; /* Задаём насыщенность шрифта. */
-  letter-spacing: -0.01em; /* Немного уменьшаем межбуквенное расстояние. */
-  white-space: nowrap; /* Запрещаем перенос текста. */
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 `;
 
 const Nav = styled.nav`
-  display: flex; /* Используем flex для элементов навигации. */
-  gap: 1.25rem; /* Задаём расстояние между ссылками. */
-  align-items: center; /* Выравниваем ссылки по вертикали. */
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
 `;
 
 const NavLink = styled(Link)`
-  color: #8d9aa7; /* Устанавливаем цвет ссылки. */
-  text-decoration: none; /* Убираем подчёркивание. */
-  font-size: 0.85rem; /* Задаём размер текста. */
-  transition: color 0.15s ease; /* Добавляем плавное изменение цвета. */
+  color: #8d9aa7;
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: color 0.15s ease;
 
   &:hover {
-    color: #e9eef4; /* Делаем ссылку светлее при наведении. */
-    text-decoration: none; /* Не добавляем подчёркивание. */
+    color: #e9eef4;
+    text-decoration: none;
+  }
+`;
+
+/* Правая группа: переключатель языка + иконки GitHub и X. */
+const NavIcons = styled.div`
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+`;
+
+/* Пилюля переключения языка. Фиксированная ширина и flex-центрирование —
+   текст стоит ровно по центру, независимо от длины (RU/EN). */
+const LangButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 24px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  color: #8d9aa7;
+  font-family: ${fonts.sans};
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    color: #e9eef4;
+    border-color: rgba(255, 255, 255, 0.25);
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3390ff;
+    outline-offset: 3px;
+  }
+`;
+
+const IconLink = styled.a`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: #8d9aa7;
+  transition: color 0.15s ease;
+  text-decoration: none;
+  flex-shrink: 0;
+
+  svg {
+    display: block;
+    shape-rendering: geometricPrecision;
+    fill: currentColor;
+  }
+
+  &:hover {
+    color: #e9eef4;
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3390ff;
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 `;
 
 const MainContent = styled.main`
-  flex: 1; /* Main занимает всё оставшееся вертикальное пространство. */
-  display: flex; /* Используем flex-контейнер. */
-  flex-direction: column; /* Располагаем элементы вертикально. */
-  /* На главной странице контент центрируем по вертикали (justify-content: center).
-     На страницах с динамически меняющейся высотой (отправка/расшифровка)
-     передаём проп $top — тогда контент прижимается к верху, и рост высоты
-     карточки (например, при переключении шифрования) идёт только вниз,
-     без "скачка" верхних элементов при перецентровке. */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   justify-content: ${props => props.$top ? 'flex-start' : 'center'};
-  align-items: center; /* Центрируем содержимое по горизонтали. */
-  text-align: center; /* Центрируем текст. */
-  max-width: 700px; /* Ограничиваем максимальную ширину контента. */
-  width: 100%; /* Занимаем всю доступную ширину. */
-  margin: 0 auto; /* Центрируем MainContent. */
-  padding: 2rem 1.5rem; /* Задаём внутренние отступы. */
-  position: relative; /* Создаём систему координат для дочерних элементов. */
-  z-index: 10; /* Размещаем контент выше фоновых элементов. */
+  align-items: center;
+  text-align: center;
+  max-width: 700px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  position: relative;
+  z-index: 10;
 `;
 
 const Title = styled.h1`
-  font-size: clamp(2.2rem, 5vw, 3.1rem); /* Задаём адаптивный размер заголовка. */
-  font-weight: 700; /* Используем жирное начертание. */
-  letter-spacing: -0.02em; /* Немного уменьшаем межбуквенное расстояние. */
-  line-height: 1.15; /* Задаём высоту строки. */
-  margin-bottom: 1rem; /* Добавляем отступ после заголовка. */
-  text-shadow: 0 2px 15px rgba(0, 0, 0, 0.4); /* Добавляем тень. */
+  font-size: clamp(2.2rem, 5vw, 3.1rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+  text-shadow: 0 2px 15px rgba(0, 0, 0, 0.4);
 `;
 
 const Subtitle = styled.p`
-  font-size: 1.05rem; /* Задаём размер подзаголовка. */
-  line-height: 1.5; /* Задаём высоту строки. */
-  color: #8d9aa7; /* Устанавливаем приглушённый цвет текста. */
-  margin-bottom: 2.5rem; /* Добавляем отступ до кнопок. */
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3); /* Добавляем тень. */
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: #8d9aa7;
+  margin-bottom: 2.5rem;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
 `;
 
 const ButtonRow = styled.div`
-  display: flex; /* Используем flex-контейнер для кнопок. */
-  justify-content: center; /* Центрируем кнопки по горизонтали. */
-  gap: 0.75rem; /* Задаём расстояние между кнопками. */
-  flex-wrap: wrap; /* Разрешаем перенос кнопок. */
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 `;
 
 const CTAButton = styled(Link)`
-  display: inline-flex; /* Используем inline-flex для кнопки. */
-  align-items: center; /* Центрируем содержимое по вертикали. */
-  gap: 0.5rem; /* Задаём расстояние между иконкой и текстом. */
-  border: none; /* Убираем границу. */
-  border-radius: 10px; /* Скругляем углы. */
-  background-color: #3390ff; /* Задаём синий фон. */
-  color: #ffffff; /* Устанавливаем белый цвет текста. */
-  font-family: ${fonts.sans}; /* Используем основной шрифт. */
-  font-size: 0.85rem; /* Задаём размер текста. */
-  font-weight: 400; /* Используем обычное начертание. */
-  padding: 0.85rem 1.5rem; /* Задаём внутренние отступы. */
-  cursor: pointer; /* Показываем указатель мыши. */
-  transition: background-color 0.15s ease; /* Плавно изменяем фон. */
-  text-decoration: none; /* Убираем подчёркивание. */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: none;
+  border-radius: 10px;
+  background-color: #3390ff;
+  color: #ffffff;
+  font-family: ${fonts.sans};
+  font-size: 0.85rem;
+  font-weight: 400;
+  padding: 0.85rem 1.5rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  text-decoration: none;
 
   svg {
-    width: 15px; /* Задаём ширину иконки. */
-    height: 15px; /* Задаём высоту иконки. */
+    width: 15px;
+    height: 15px;
   }
 
   &:hover {
-    background-color: #2a82ea; /* Затемняем кнопку при наведении. */
-    text-decoration: none; /* Не добавляем подчёркивание. */
+    background-color: #2a82ea;
+    text-decoration: none;
   }
 `;
 
 const SecondaryButton = styled(Link)`
-  display: inline-flex; /* Используем inline-flex для кнопки. */
-  align-items: center; /* Центрируем содержимое по вертикали. */
-  gap: 0.5rem; /* Задаём расстояние между иконкой и текстом. */
-  border: 1px solid rgba(255, 255, 255, 0.15); /* Добавляем границу. */
-  border-radius: 10px; /* Скругляем углы. */
-  background-color: transparent; /* Оставляем фон прозрачным. */
-  color: #e9eef4; /* Устанавливаем светлый цвет текста. */
-  font-family: ${fonts.sans}; /* Используем основной шрифт. */
-  font-size: 0.85rem; /* Задаём размер текста. */
-  font-weight: 400; /* Используем обычное начертание. */
-  padding: 0.85rem 1.5rem; /* Задаём внутренние отступы. */
-  cursor: pointer; /* Показываем указатель мыши. */
-  transition: background-color 0.15s ease, border-color 0.15s ease; /* Плавно изменяем фон и границу. */
-  text-decoration: none; /* Убираем подчёркивание. */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  background-color: transparent;
+  color: #e9eef4;
+  font-family: ${fonts.sans};
+  font-size: 0.85rem;
+  font-weight: 400;
+  padding: 0.85rem 1.5rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  text-decoration: none;
 
   svg {
-    width: 15px; /* Задаём ширину иконки. */
-    height: 15px; /* Задаём высоту иконки. */
+    width: 15px;
+    height: 15px;
   }
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.05); /* Добавляем фон при наведении. */
-    border-color: rgba(255, 255, 255, 0.25); /* Делаем границу ярче. */
-    text-decoration: none; /* Не добавляем подчёркивание. */
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.25);
+    text-decoration: none;
   }
 `;
 
-function PenLineIcon() {
+// ===== Иконки =====
+
+function GitHubIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      width="22"
+      height="22"
+      fill="currentColor"
+      aria-hidden="true"
     >
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
     </svg>
   )
 }
 
-function KeyRoundIcon() {
+function XIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      width="22"
+      height="22"
+      fill="currentColor"
+      aria-hidden="true"
     >
-      <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a2 2 0 0 1 2-2h1a1 1 0 0 0 1-1v-1a2 2 0 0 1 2-2h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
-      <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   )
 }
 
-function App() {
+// ===== Компонент =====
+
+function AppContent() {
+  const { lang, toggleLang } = useLanguage()
+  const t = translations[lang]
+
   return (
     <>
       <GlobalStyle />
 
       <BrowserRouter>
         <AppWrapper>
-          <AuroraBackground />
           <Header>
             <HeaderInner>
               <LogoLink to="/">
-                <LogoMark
-                  src="/spartan_helmet_logo.svg"
-                  alt="Prometey"
-                />
+                <LogoMark src="/spartan_helmet_logo.svg" alt="Prometey" />
               </LogoLink>
+
+              <NavIcons>
+                <LangButton
+                  type="button"
+                  onClick={toggleLang}
+                  aria-label={t.nav.langSwitchTitle}
+                  title={t.nav.langSwitchTitle}
+                >
+                  {t.nav.langSwitchLabel}
+                </LangButton>
+
+                <IconLink
+                  href="https://github.com/your-username/immutable-ink"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.nav.githubLabel}
+                >
+                  <GitHubIcon />
+                </IconLink>
+
+                <IconLink
+                  href="https://x.com/your-handle"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.nav.xLabel}
+                >
+                  <XIcon />
+                </IconLink>
+              </NavIcons>
             </HeaderInner>
           </Header>
 
@@ -297,24 +393,11 @@ function App() {
               path="/"
               element={
                 <MainContent>
-                  <Title>
-                    Prometey
-                  </Title>
-
-                  <Subtitle>
-                    На страже вашей безопасности.
-                  </Subtitle>
-
+                  <Title>{t.home.title}</Title>
+                  <Subtitle>{t.home.subtitle}</Subtitle>
                   <ButtonRow>
-                    <CTAButton to="/send">
-                      <PenLineIcon />
-                      Отправить сообщение
-                    </CTAButton>
-
-                    <SecondaryButton to="/decrypt">
-                      <KeyRoundIcon />
-                      Расшифровать
-                    </SecondaryButton>
+                    <CTAButton to="/send">{t.home.send}</CTAButton>
+                    <SecondaryButton to="/decrypt">{t.home.decrypt}</SecondaryButton>
                   </ButtonRow>
                 </MainContent>
               }
@@ -341,6 +424,14 @@ function App() {
         </AppWrapper>
       </BrowserRouter>
     </>
+  )
+}
+
+function App() {
+  return (
+    <LanguageProvider>
+      <AppContent />
+    </LanguageProvider>
   )
 }
 

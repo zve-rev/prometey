@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
-import styled from 'styled-components'
+import styled, { keyframes, css } from 'styled-components'
 import { fonts } from '../theme'
 import { uploadToIPFS } from '../services/ipfs'
 import { generateKey, encryptText, packEncryptedMessage } from '../services/crypto'
 import { useMetaMask } from '../hooks/useMetaMask'
 import { useSaveText } from '../hooks/useContract'
 import { getTxUrl } from '../services/contract'
-
+import { useLanguage } from '../i18n/LanguageContext'
+import { translations } from '../i18n/translations'
 
 // ===== Основные стили =====
 
@@ -14,11 +15,23 @@ const SendContainer = styled.div`
   max-width: 600px;
   width: 100%;
   padding: 1.25rem 2rem 2rem;
-  background: linear-gradient(145deg, rgba(22, 29, 37, 0.95), rgba(14, 21, 27, 0.9));
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+  radial-gradient(
+    120% 100% at 0% 0%,
+    rgba(51, 144, 255, 0.08) 0%,
+    rgba(51, 144, 255, 0) 55%
+  ),
+  linear-gradient(
+    145deg,
+    rgba(24, 32, 46, 0.72) 0%,
+    rgba(14, 19, 28, 0.68) 100%
+  );
+  border: 1px solid rgba(140, 165, 200, 0.14);
   border-radius: 18px;
   backdrop-filter: blur(20px);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
   text-align: left;
   position: relative;
   overflow: hidden;
@@ -30,9 +43,9 @@ const ModeSelector = styled.div`
   gap: 0.45rem;
   margin-bottom: 0.75rem;
   padding: 0.28rem;
-  background: rgba(14, 21, 27, 0.5);
+  background: rgba(10, 14, 20, 0.55);
   border-radius: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(140, 165, 200, 0.10);
   position: relative;
 `;
 
@@ -70,7 +83,7 @@ const ActiveIndicator = styled.div`
   bottom: 0.28rem;
   left: 0.28rem;
   width: calc(50% - 0.28rem);
-  background-color: rgba(51, 144, 255, 0.15);
+  background-color: rgba(51, 144, 255, 0.18);
   border-radius: 8px;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 0;
@@ -82,8 +95,8 @@ const ActiveIndicator = styled.div`
 const InfoBanner = styled.div`
   margin-bottom: 1rem;
   padding: 0.9rem;
-  background: rgba(51, 144, 255, 0.05);
-  border: 1px solid rgba(51, 144, 255, 0.15);
+  background: rgba(51, 144, 255, 0.06);
+  border: 1px solid rgba(51, 144, 255, 0.18);
   border-radius: 11px;
   display: flex;
   align-items: flex-start;
@@ -162,30 +175,90 @@ const WalletWarning = styled.div`
   line-height: 1.4;
 `;
 
+// ===== Внутренний эффект активного тумблера шифрования =====
+
+const glideA = keyframes`
+  0%   { transform: translateX(-120%); opacity: 0; }
+  18%  { opacity: 0.9; }
+  58%  { transform: translateX(340%); opacity: 0.9; }
+  72%  { opacity: 0; }
+  100% { transform: translateX(340%); opacity: 0; }
+`
+
 const EncryptToggle = styled.label`
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
   margin-bottom: 1rem;
   padding: 0.7rem 0.9rem;
-  background: ${props => props.checked ? 'rgba(76, 212, 113, 0.08)' : 'rgba(14, 21, 27, 0.5)'};
-  border: 1px solid ${props => props.checked ? 'rgba(76, 212, 113, 0.3)' : 'rgba(255, 255, 255, 0.08)'};
   border-radius: 11px;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
   user-select: none;
   width: fit-content;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s ease, background 0.3s ease, box-shadow 0.25s ease;
+
+  ${props => props.checked
+    ? css`
+        background: linear-gradient(
+          180deg,
+          rgba(76, 212, 113, 0.13) 0%,
+          rgba(76, 212, 113, 0.07) 100%
+        );
+        border: 1px solid rgba(76, 212, 113, 0.32);
+        box-shadow:
+          inset 0 1px 0 rgba(210, 255, 225, 0.14),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+
+        /* Единственный широкий мягкий блик — проходит за 4.5 секунды. */
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 0;
+          width: 55%;
+          background: linear-gradient(
+            90deg,
+            rgba(200, 255, 225, 0) 0%,
+            rgba(200, 255, 225, 0.28) 50%,
+            rgba(200, 255, 225, 0) 100%
+          );
+          animation: ${glideA} 4.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+          pointer-events: none;
+          z-index: 0;
+          will-change: transform, opacity;
+        }
+      `
+    : css`
+        background: rgba(10, 14, 20, 0.55);
+        border: 1px solid rgba(140, 165, 200, 0.12);
+      `
+  }
 
   &:hover {
-    border-color: ${props => props.checked ? 'rgba(76, 212, 113, 0.5)' : 'rgba(255, 255, 255, 0.15)'};
+    border-color: ${props => props.checked
+      ? 'rgba(76, 212, 113, 0.5)'
+      : 'rgba(140, 165, 200, 0.25)'};
+  }
+
+  /* Отключаем анимацию для пользователей с prefers-reduced-motion. */
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none !important;
+    }
   }
 `;
 
+/* Контент всегда выше блика. */
 const ToggleContent = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   min-width: 0;
+  position: relative;
+  z-index: 1;
 `;
 
 const ToggleLabel = styled.div`
@@ -209,8 +282,8 @@ const TextArea = styled.textarea`
   width: 100%;
   min-height: 200px;
   padding: 1.1rem;
-  background: rgba(14, 21, 27, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(10, 14, 20, 0.7);
+  border: 1px solid rgba(140, 165, 200, 0.12);
   border-radius: 11px;
   color: #e9eef4;
   font-family: ${fonts.sans};
@@ -226,7 +299,7 @@ const TextArea = styled.textarea`
 
   &:focus {
     border-color: #3390ff;
-    box-shadow: 0 0 0 3px rgba(51, 144, 255, 0.1);
+    box-shadow: 0 0 0 3px rgba(51, 144, 255, 0.12);
   }
 `;
 
@@ -339,7 +412,7 @@ const ResultRow = styled.div`
 `;
 
 const CopyableCode = styled.code`
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(0, 0, 0, 0.35);
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   font-size: 0.75rem;
@@ -385,7 +458,7 @@ const CopiedHint = styled.span`
 const WarningText = styled.div`
   margin-top: 0.5rem;
   padding-top: 0.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(140, 165, 200, 0.10);
   font-size: 0.75rem;
   color: ${props => props.tone === 'danger' ? '#e74c3c' : '#8d9aa7'};
   line-height: 1.4;
@@ -517,6 +590,9 @@ function SpinnerIcon() {
 // ===== Компонент =====
 
 function SendMessage() {
+  const { lang } = useLanguage()
+  const t = translations[lang].send
+
   const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [saveMode, setSaveMode] = useState('guest')
@@ -525,7 +601,6 @@ function SendMessage() {
   const [copiedField, setCopiedField] = useState(null)
 
   const {
-    account,
     isConnected,
     isConnecting,
     error: walletError,
@@ -561,11 +636,10 @@ function SendMessage() {
       setCopiedField(field)
       setTimeout(() => setCopiedField(null), 2000)
     } catch (error) {
-      console.error('Не удалось скопировать:', error)
+      console.error(t.alerts.copyFailed, error)
     }
   }
 
-  // Подготовка: шифрование (если включено) и загрузка в IPFS.
   const prepareAndUpload = async () => {
     if (shouldEncrypt) {
       const key = await generateKey()
@@ -584,11 +658,11 @@ function SendMessage() {
 
     if (saveMode === 'web3') {
       if (!isConnected) {
-        alert('Сначала подключите MetaMask')
+        alert(t.alerts.connectFirst)
         return
       }
       if (!isSepolia) {
-        alert('Переключитесь на сеть Sepolia в MetaMask')
+        alert(t.alerts.switchToSepolia)
         return
       }
     }
@@ -605,16 +679,14 @@ function SendMessage() {
         setMessage('')
       } else {
         const prepared = await prepareAndUpload()
-        // Реальная запись CID в контракт Sepolia.
         await saveToChain(prepared.cid)
         setResult({ ...prepared, mode: 'web3' })
         setMessage('')
       }
     } catch (error) {
-      console.error('Ошибка отправки:', error)
-      // В web3-режиме ошибка уже отображена через TxStatus.
+      console.error('Send error:', error)
       if (saveMode === 'guest') {
-        alert('Ошибка при отправке: ' + error.message)
+        alert(t.alerts.sendErrorPrefix + error.message)
       }
     } finally {
       setIsSubmitting(false)
@@ -637,7 +709,7 @@ function SendMessage() {
           className={saveMode === 'guest' ? 'active' : ''}
           onClick={() => { setSaveMode('guest'); resetTx(); }}
         >
-          Гостевой режим
+          {t.modeGuest}
         </ModeButton>
 
         <ModeButton
@@ -645,7 +717,7 @@ function SendMessage() {
           className={saveMode === 'web3' ? 'active' : ''}
           onClick={() => { setSaveMode('web3'); resetTx(); }}
         >
-          Продолжить с
+          {t.modeWeb3Prefix}
           <img src="/MetaMask-logo-white.svg" alt="MetaMask" />
         </ModeButton>
       </ModeSelector>
@@ -660,7 +732,7 @@ function SendMessage() {
         <ToggleContent>
           <ToggleLabel checked={shouldEncrypt}>
             {shouldEncrypt ? <LockIcon /> : <UnlockIcon />}
-            {shouldEncrypt ? 'Зашифровать сообщение' : 'Без шифрования'}
+            {shouldEncrypt ? t.encryptOn : t.encryptOff}
           </ToggleLabel>
         </ToggleContent>
       </EncryptToggle>
@@ -670,11 +742,11 @@ function SendMessage() {
         <span>
           {saveMode === 'web3'
             ? shouldEncrypt
-              ? <>Сообщение будет зашифровано, загружено в IPFS и его CID записан в блокчейн Sepolia. По завершении вы получите CID, ключ шифрования и хеш транзакции. Любой, кому вы передадите CID, сможет найти это сообщение и сохранить копию, но расшифровать сможет лишь владелец ключа. <InfoLink>Подробнее о шифровании</InfoLink> и <InfoLink>Как подключить MetaMask</InfoLink></>
-              : <>Сообщение будет загружено в IPFS и его CID записан в блокчейн Sepolia. По завершении вы получите CID и хеш транзакции. Любой, кому вы передадите CID, сможет найти это сообщение и сохранить копию. <InfoLink>Как подключить MetaMask</InfoLink></>
+              ? <>{t.info.web3EncryptedPrefix}<InfoLink>{t.info.aboutEncryption}</InfoLink>{t.info.and}<InfoLink>{t.info.howToMetaMask}</InfoLink></>
+              : <>{t.info.web3PlainPrefix}<InfoLink>{t.info.howToMetaMask}</InfoLink></>
             : shouldEncrypt
-              ? <>Сообщение будет зашифровано и загружено в IPFS. По завершении вы получите CID и ключ шифрования. Любой, кому вы передадите CID, сможет найти это сообщение и сохранить копию, но расшифровать сможет лишь владелец ключа. Записи в блокчейн в гостевом режиме не происходит. <InfoLink>Подробнее о шифровании</InfoLink></>
-              : 'Сообщение будет загружено в IPFS в открытом виде. По завершении вы получите CID. Любой, кому вы передадите CID, сможет найти это сообщение и сохранить копию. Записи в блокчейн в гостевом режиме не происходит.'}
+              ? <>{t.info.guestEncryptedPrefix}<InfoLink>{t.info.aboutEncryption}</InfoLink></>
+              : t.info.guestPlain}
         </span>
       </InfoBanner>
 
@@ -687,7 +759,7 @@ function SendMessage() {
               disabled={isConnected || isConnecting}
             >
               <img src="/MetaMask-icon-fox.svg" alt="MetaMask" />
-              {isConnecting ? 'Подключение...' : isConnected ? 'MetaMask подключен' : 'Подключить MetaMask'}
+              {isConnecting ? t.wallet.connecting : isConnected ? t.wallet.connected : t.wallet.connect}
             </WalletButton>
           </WalletRow>
           {walletError && <WalletWarning>{walletError}</WalletWarning>}
@@ -699,11 +771,7 @@ function SendMessage() {
           <TextArea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder={
-              saveMode === 'web3'
-                ? 'Введите сообщение для публикации в блокчейн...'
-                : 'Введите ваше послание...'
-            }
+            placeholder={saveMode === 'web3' ? t.placeholder.web3 : t.placeholder.guest}
             maxLength={MAX_LENGTH}
             autoFocus
           />
@@ -717,13 +785,13 @@ function SendMessage() {
             <MetaMaskButton type="submit" disabled={submitDisabled}>
               <img src="/MetaMask-icon-fox.svg" alt="MetaMask" />
               {isPending
-                ? (txStatus === 'pending' ? 'Подтвердите в MetaMask...' : 'Ожидание блока...')
-                : 'Отправить'}
+                ? (txStatus === 'pending' ? t.submit.confirmInMetaMask : t.submit.awaitingBlock)
+                : t.submit.send}
             </MetaMaskButton>
           ) : (
             <SendButton type="submit" disabled={submitDisabled}>
               <SendHorizontalIcon />
-              {isSubmitting ? 'Отправка...' : 'Отправить'}
+              {isSubmitting ? t.submit.sending : t.submit.send}
             </SendButton>
           )}
         </ButtonContainer>
@@ -735,15 +803,15 @@ function SendMessage() {
             : txStatus === 'success' ? 'success'
               : 'info'
         }>
-          {txStatus === 'pending' && <><SpinnerIcon /> Ожидание подтверждения в MetaMask...</>}
+          {txStatus === 'pending' && <><SpinnerIcon /> {t.tx.pending}</>}
           {txStatus === 'confirming' && (
             <>
-              <SpinnerIcon /> Транзакция отправлена. Ожидание подтверждения в сети...
-              {txHash && <> <a href={getTxUrl(txHash)} target="_blank" rel="noopener noreferrer">Хеш</a></>}
+              <SpinnerIcon /> {t.tx.confirmingPrefix}
+              {txHash && <> <a href={getTxUrl(txHash)} target="_blank" rel="noopener noreferrer">{t.tx.hashLink}</a></>}
             </>
           )}
-          {txStatus === 'success' && <><CircleCheckIcon /> Транзакция подтверждена в Sepolia.</>}
-          {txStatus === 'error' && <><AlertIcon /> {txError}</>}
+          {txStatus === 'success' && <><CircleCheckIcon /> {t.tx.success}</>}
+          {txStatus === 'error' && <><AlertIcon /> {txError || t.tx.errorFallback}</>}
         </TxStatus>
       )}
 
@@ -752,33 +820,33 @@ function SendMessage() {
           <ResultTitle>
             <CircleCheckIcon />
             {result.mode === 'web3'
-              ? (result.encrypted ? 'Зашифровано, загружено и записано в блокчейн' : 'Загружено и записано в блокчейн')
-              : (result.encrypted ? 'Успешно зашифровано и сохранено' : 'Успешно сохранено')}
+              ? (result.encrypted ? t.result.title.web3Encrypted : t.result.title.web3Plain)
+              : (result.encrypted ? t.result.title.guestEncrypted : t.result.title.guestPlain)}
           </ResultTitle>
 
           <ResultRow>
-            <span>CID:</span>
+            <span>{t.result.cid}</span>
             <CopyableCode onClick={() => copyToClipboard(result.cid, 'cid')}>
               {result.cid}
               <CopyIcon />
             </CopyableCode>
-            {copiedField === 'cid' && <CopiedHint>Скопировано!</CopiedHint>}
+            {copiedField === 'cid' && <CopiedHint>{t.result.copied}</CopiedHint>}
           </ResultRow>
 
           {result.encrypted && (
             <ResultRow>
-              <span>Ключ:</span>
+              <span>{t.result.key}</span>
               <CopyableCode onClick={() => copyToClipboard(result.key, 'key')}>
                 {result.key}
                 <CopyIcon />
               </CopyableCode>
-              {copiedField === 'key' && <CopiedHint>Скопировано!</CopiedHint>}
+              {copiedField === 'key' && <CopiedHint>{t.result.copied}</CopiedHint>}
             </ResultRow>
           )}
 
           {result.mode === 'web3' && txHash && (
             <ResultRow>
-              <span>Tx:</span>
+              <span>{t.result.tx}</span>
               <a href={getTxUrl(txHash)} target="_blank" rel="noopener noreferrer">
                 {txHash.slice(0, 10)}...{txHash.slice(-8)} ↗
               </a>
@@ -786,25 +854,25 @@ function SendMessage() {
           )}
 
           <ResultRow>
-            <span>Ссылка:</span>
+            <span>{t.result.link}</span>
             <a
               href={`http://127.0.0.1:8080/ipfs/${result.cid}`}
               target="_blank"
               rel="noopener noreferrer"
             >
-              {result.encrypted ? 'Открыть локально (зашифрованный JSON)' : 'Открыть локально (открытый текст)'}
+              {result.encrypted ? t.result.openEncrypted : t.result.openPlain}
             </a>
           </ResultRow>
 
           {result.encrypted ? (
             <WarningText tone="danger">
               <AlertIcon />
-              Сохраните ключ отдельно от CID. Без него расшифровать сообщение невозможно.
+              {t.result.warningSaveKey}
             </WarningText>
           ) : (
             <WarningText tone="muted">
               <AlertIcon />
-              Сообщение сохранено без шифрования. Любой, у кого есть CID, сможет его прочитать.
+              {t.result.warningPlain}
             </WarningText>
           )}
         </ResultBox>
