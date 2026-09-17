@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Link } from 'react-router-dom' // Имп�
 import { palette, fonts } from './theme' // Импортируем цветовую палитру и шрифты из theme.
 import SendMessage from './components/SendMessage' // Импортируем компонент отправки сообщения.
 import DecryptMessage from './components/DecryptMessage' // Импортируем компонент расшифровки сообщения.
+import AuroraBackground from './components/AuroraBackground'
 
 const GlobalStyle = createGlobalStyle`
   * {
@@ -279,6 +280,7 @@ function App() {
 
       <BrowserRouter>
         <AppWrapper>
+          <AuroraBackground />
           <Header>
             <HeaderInner>
               <LogoLink to="/">

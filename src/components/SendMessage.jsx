@@ -7,6 +7,7 @@ import { useMetaMask } from '../hooks/useMetaMask'
 import { useSaveText } from '../hooks/useContract'
 import { getTxUrl } from '../services/contract'
 
+
 // ===== Основные стили =====
 
 const SendContainer = styled.div`
